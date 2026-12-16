@@ -1,0 +1,23 @@
+---
+northstar:
+  hosts:
+    edge-a.example.invalid:
+      mode: edge
+      policy_name: edge-a
+      listen_address: 10.13.50.10
+    edge-b.example.invalid:
+      mode: edge
+      policy_name: edge-b
+      listen_address: 10.13.51.10
+    ledger.example.invalid:
+      mode: origin
+      policy_name: origin-ledger
+      listen_address: 10.13.60.10
+    stock.example.invalid:
+      mode: origin
+      policy_name: origin-stock
+      listen_address: 10.13.70.10
+    console.example.invalid:
+      mode: origin
+      policy_name: origin-console
+      listen_address: 10.13.80.10

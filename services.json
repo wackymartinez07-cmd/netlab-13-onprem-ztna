@@ -1,0 +1,42 @@
+[
+  {
+    "device": "SRV1",
+    "enable": false,
+    "https_enable": true,
+    "pages": {
+      "index.html": "<html><head><title>Northstar | edge-a</title></head><body><h1>northstar-edge-a</h1><p>Private transport check. No business data.</p><p>Access edge. Authorization is exercised separately by the mTLS gateway.</p></body></html>"
+    }
+  },
+  {
+    "device": "SRV2",
+    "enable": false,
+    "https_enable": true,
+    "pages": {
+      "index.html": "<html><head><title>Northstar | edge-b</title></head><body><h1>northstar-edge-b</h1><p>Private transport check. No business data.</p><p>Access edge. Authorization is exercised separately by the mTLS gateway.</p></body></html>"
+    }
+  },
+  {
+    "device": "SRV3",
+    "enable": false,
+    "https_enable": true,
+    "pages": {
+      "index.html": "<html><head><title>Northstar | ledger</title></head><body><h1>northstar-ledger</h1><p>Private transport check. No business data.</p><p>Restricted origin. Only an access edge should load this page.</p></body></html>"
+    }
+  },
+  {
+    "device": "SRV4",
+    "enable": false,
+    "https_enable": true,
+    "pages": {
+      "index.html": "<html><head><title>Northstar | stock</title></head><body><h1>northstar-stock</h1><p>Private transport check. No business data.</p><p>Restricted origin. Only an access edge should load this page.</p></body></html>"
+    }
+  },
+  {
+    "device": "SRV5",
+    "enable": false,
+    "https_enable": true,
+    "pages": {
+      "index.html": "<html><head><title>Northstar | console</title></head><body><h1>northstar-console</h1><p>Private transport check. No business data.</p><p>Restricted origin. Only an access edge should load this page.</p></body></html>"
+    }
+  }
+]

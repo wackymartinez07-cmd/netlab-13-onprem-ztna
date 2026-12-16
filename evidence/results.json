@@ -1,0 +1,2514 @@
+{
+  "simulator": "9.0.1.0858",
+  "devices": 13,
+  "links": 13,
+  "packetBytes": 133319,
+  "sha256": {
+    "lab.pkt": "9797a05bd1b17b77c641ac6eaec5fe963911dc08442879a8b90a15e63395f13d",
+    "presentation.json": "11b5f69b4d7e9a76055c7ddebf9e603d25054422275e793dcf9be55159bf5fab",
+    "services.json": "f710360c3f581d8bec641be4af5f31828d055584c89b231a9be909c0d3f55885",
+    "evidence/topology.png": "579e624da67f14e504cc12af81edf2395c9fee55a3839a602ae75c378784eab6",
+    "build/plan.json": "92be79a87b64ef3dd351ab87342383af455c4bc08463fc42f8e136d058fc88d3",
+    "build/edge-a.json": "3aa0fe31100ee6bf9ea7f1c21722cbbcd9fcb6c790af01f9effe788f971ccd8e",
+    "build/edge-b.json": "c48bda85f690d1879993cb451fcedc02689c97a3715e1aadb3a9a0ef37ff085c",
+    "build/origin-ledger.json": "0171c019967a585562442322d443f173968db4525cdbd25dd332c15a4e2d4dd5",
+    "build/origin-stock.json": "9a9c7120f1c4cd947431cb4ffa31a9404a7a035c90c8f1abd5116d3e4d8f5943",
+    "build/origin-console.json": "39f78bad4c354218c30b4127d362acf2528cd966d784201c07d970520f4d570f"
+  },
+  "presentation": {
+    "verifiedAfterReopen": true,
+    "nativeNotes": 17
+  },
+  "scope": "Synthetic HTTPS transport markers only. The separate software exercise is recorded in access.json. The physical router lost both links; its stale HSRP rows are not evidence of forwarding. Convergence probes include loss.",
+  "checks": [
+    {
+      "phase": "baseline",
+      "name": "inventory and health",
+      "source": "PTBuilder",
+      "destination": "logical workspace",
+      "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
+      "actual": {
+        "devices": 13,
+        "links": 13,
+        "implicitPowerDevices": 1,
+        "ignoredPowerObjects": [
+          "Power Distribution Device0"
+        ],
+        "matchedPortPairs": 13,
+        "addressDifferences": [],
+        "unnumbered": [
+          "R1:GigabitEthernet0/0",
+          "R1:GigabitEthernet0/1",
+          "R2:GigabitEthernet0/0",
+          "R2:GigabitEthernet0/1"
+        ],
+        "downLinks": [],
+        "duplicateIPs": {}
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HSRP ownership",
+      "source": "R1 + R2",
+      "destination": "all nine virtual gateways",
+      "expectation": "R1 active for every VIP, no split ownership",
+      "actual": {
+        "R1": {
+          "10": [
+            "Active",
+            "local",
+            "10.13.10.3",
+            "10.13.10.1"
+          ],
+          "20": [
+            "Active",
+            "local",
+            "10.13.20.3",
+            "10.13.20.1"
+          ],
+          "30": [
+            "Active",
+            "local",
+            "10.13.30.3",
+            "10.13.30.1"
+          ],
+          "40": [
+            "Active",
+            "local",
+            "10.13.40.3",
+            "10.13.40.1"
+          ],
+          "50": [
+            "Active",
+            "local",
+            "10.13.50.3",
+            "10.13.50.1"
+          ],
+          "51": [
+            "Active",
+            "local",
+            "10.13.51.3",
+            "10.13.51.1"
+          ],
+          "60": [
+            "Active",
+            "local",
+            "10.13.60.3",
+            "10.13.60.1"
+          ],
+          "70": [
+            "Active",
+            "local",
+            "10.13.70.3",
+            "10.13.70.1"
+          ],
+          "80": [
+            "Active",
+            "local",
+            "10.13.80.3",
+            "10.13.80.1"
+          ]
+        },
+        "R2": {
+          "10": [
+            "Standby",
+            "10.13.10.2",
+            "local",
+            "10.13.10.1"
+          ],
+          "20": [
+            "Standby",
+            "10.13.20.2",
+            "local",
+            "10.13.20.1"
+          ],
+          "30": [
+            "Standby",
+            "10.13.30.2",
+            "local",
+            "10.13.30.1"
+          ],
+          "40": [
+            "Standby",
+            "10.13.40.2",
+            "local",
+            "10.13.40.1"
+          ],
+          "50": [
+            "Standby",
+            "10.13.50.2",
+            "local",
+            "10.13.50.1"
+          ],
+          "51": [
+            "Standby",
+            "10.13.51.2",
+            "local",
+            "10.13.51.1"
+          ],
+          "60": [
+            "Standby",
+            "10.13.60.2",
+            "local",
+            "10.13.60.1"
+          ],
+          "70": [
+            "Standby",
+            "10.13.70.2",
+            "local",
+            "10.13.70.1"
+          ],
+          "80": [
+            "Standby",
+            "10.13.80.2",
+            "local",
+            "10.13.80.1"
+          ]
+        }
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "exact ACLs and interface bindings",
+      "source": "R1",
+      "destination": "all trust zones",
+      "expectation": "approved commands, correct order, inbound attachment and final deny",
+      "actual": [
+        {
+          "id": "110",
+          "port": "GigabitEthernet0/0.10",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "120",
+          "port": "GigabitEthernet0/0.20",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "130",
+          "port": "GigabitEthernet0/0.30",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "140",
+          "port": "GigabitEthernet0/0.40",
+          "matches": true,
+          "attached": true,
+          "rules": 3
+        },
+        {
+          "id": "150",
+          "port": "GigabitEthernet0/1.50",
+          "matches": true,
+          "attached": true,
+          "rules": 9
+        },
+        {
+          "id": "151",
+          "port": "GigabitEthernet0/1.51",
+          "matches": true,
+          "attached": true,
+          "rules": 9
+        },
+        {
+          "id": "160",
+          "port": "GigabitEthernet0/1.60",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "170",
+          "port": "GigabitEthernet0/1.70",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "180",
+          "port": "GigabitEthernet0/1.80",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "exact ACLs and interface bindings",
+      "source": "R2",
+      "destination": "all trust zones",
+      "expectation": "approved commands, correct order, inbound attachment and final deny",
+      "actual": [
+        {
+          "id": "110",
+          "port": "GigabitEthernet0/0.10",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "120",
+          "port": "GigabitEthernet0/0.20",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "130",
+          "port": "GigabitEthernet0/0.30",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "140",
+          "port": "GigabitEthernet0/0.40",
+          "matches": true,
+          "attached": true,
+          "rules": 3
+        },
+        {
+          "id": "150",
+          "port": "GigabitEthernet0/1.50",
+          "matches": true,
+          "attached": true,
+          "rules": 9
+        },
+        {
+          "id": "151",
+          "port": "GigabitEthernet0/1.51",
+          "matches": true,
+          "attached": true,
+          "rules": 9
+        },
+        {
+          "id": "160",
+          "port": "GigabitEthernet0/1.60",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "170",
+          "port": "GigabitEthernet0/1.70",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "180",
+          "port": "GigabitEthernet0/1.80",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "port isolation",
+      "source": "SW1",
+      "destination": "access and distribution",
+      "expectation": "role VLANs and single-MAC ports; BPDU guard; restricted trunks; spare ports and VTY closed",
+      "actual": {
+        "securedVLANs": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "trunks": 2,
+        "closedPorts": 20,
+        "vtYDisabled": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "port isolation",
+      "source": "SW2",
+      "destination": "access and distribution",
+      "expectation": "role VLANs and single-MAC ports; BPDU guard; restricted trunks; spare ports and VTY closed",
+      "actual": {
+        "securedVLANs": [
+          50,
+          51,
+          60,
+          70,
+          80
+        ],
+        "trunks": 2,
+        "closedPorts": 19,
+        "vtyDisabled": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "PC1",
+      "destination": "SRV1",
+      "expectation": "returned northstar-edge-a",
+      "actual": {
+        "url": "https://10.13.50.10",
+        "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "SRV1",
+      "destination": "SRV3",
+      "expectation": "returned northstar-ledger",
+      "actual": {
+        "url": "https://10.13.60.10",
+        "marker": "northstar-ledger",
+        "bytes": 214
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "PC1",
+      "destination": "SRV2",
+      "expectation": "returned northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "PC2",
+      "destination": "SRV1",
+      "expectation": "returned northstar-edge-a",
+      "actual": {
+        "url": "https://10.13.50.10",
+        "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "PC2",
+      "destination": "SRV2",
+      "expectation": "returned northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "PC3",
+      "destination": "SRV1",
+      "expectation": "returned northstar-edge-a",
+      "actual": {
+        "url": "https://10.13.50.10",
+        "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "PC3",
+      "destination": "SRV2",
+      "expectation": "returned northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "SRV1",
+      "destination": "SRV4",
+      "expectation": "returned northstar-stock",
+      "actual": {
+        "url": "https://10.13.70.10",
+        "marker": "northstar-stock",
+        "bytes": 212
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "SRV1",
+      "destination": "SRV5",
+      "expectation": "returned northstar-console",
+      "actual": {
+        "url": "https://10.13.80.10",
+        "marker": "northstar-console",
+        "bytes": 216
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "SRV2",
+      "destination": "SRV3",
+      "expectation": "returned northstar-ledger",
+      "actual": {
+        "url": "https://10.13.60.10",
+        "marker": "northstar-ledger",
+        "bytes": 214
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "SRV2",
+      "destination": "SRV4",
+      "expectation": "returned northstar-stock",
+      "actual": {
+        "url": "https://10.13.70.10",
+        "marker": "northstar-stock",
+        "bytes": 212
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "SRV2",
+      "destination": "SRV5",
+      "expectation": "returned northstar-console",
+      "actual": {
+        "url": "https://10.13.80.10",
+        "marker": "northstar-console",
+        "bytes": 216
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "isolated guest positive control",
+      "source": "PC4",
+      "destination": "10.13.40.1",
+      "expectation": "guest reaches its own virtual gateway",
+      "actual": {
+        "response": "PC4 → 10.13.40.1: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "PC1",
+      "destination": "SRV3",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "PC1 → https://10.13.60.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "PC1",
+      "destination": "SRV4",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "deniedBefore": 7,
+        "deniedAfter": 20,
+        "observation": "PC1 → https://10.13.70.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "PC1",
+      "destination": "SRV5",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "deniedBefore": 20,
+        "deniedAfter": 38,
+        "observation": "PC1 → https://10.13.80.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "PC2",
+      "destination": "SRV3",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 120,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "PC2 → https://10.13.60.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "PC2",
+      "destination": "SRV4",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 120,
+        "deniedBefore": 7,
+        "deniedAfter": 20,
+        "observation": "PC2 → https://10.13.70.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "PC2",
+      "destination": "SRV5",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 120,
+        "deniedBefore": 20,
+        "deniedAfter": 38,
+        "observation": "PC2 → https://10.13.80.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "PC3",
+      "destination": "SRV3",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 130,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "PC3 → https://10.13.60.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "PC3",
+      "destination": "SRV4",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 130,
+        "deniedBefore": 7,
+        "deniedAfter": 20,
+        "observation": "PC3 → https://10.13.70.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "PC3",
+      "destination": "SRV5",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 130,
+        "deniedBefore": 20,
+        "deniedAfter": 38,
+        "observation": "PC3 → https://10.13.80.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "PC4",
+      "destination": "SRV1",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 140,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "PC4 → https://10.13.50.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "PC4",
+      "destination": "SRV2",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 140,
+        "deniedBefore": 7,
+        "deniedAfter": 20,
+        "observation": "PC4 → https://10.13.51.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "PC4",
+      "destination": "SRV5",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 140,
+        "deniedBefore": 20,
+        "deniedAfter": 38,
+        "observation": "PC4 → https://10.13.80.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "ICMP denied",
+      "source": "PC1",
+      "destination": "PC2",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "deniedBefore": 50,
+        "deniedAfter": 54,
+        "observation": "PC1 → 10.13.20.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "ICMP denied",
+      "source": "PC2",
+      "destination": "PC3",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 120,
+        "deniedBefore": 50,
+        "deniedAfter": 54,
+        "observation": "PC2 → 10.13.30.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "ICMP denied",
+      "source": "PC3",
+      "destination": "PC1",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 130,
+        "deniedBefore": 50,
+        "deniedAfter": 54,
+        "observation": "PC3 → 10.13.10.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTP denied",
+      "source": "PC1",
+      "destination": "SRV1",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "deniedBefore": 54,
+        "deniedAfter": 60,
+        "observation": "PC1 → http://10.13.50.10: no answer within 4s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "SRV1",
+      "destination": "SRV2",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 150,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "SRV1 → https://10.13.51.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "SRV3",
+      "destination": "SRV4",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 160,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "SRV3 → https://10.13.70.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "SRV4",
+      "destination": "SRV5",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 170,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "SRV4 → https://10.13.80.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "SRV5",
+      "destination": "SRV3",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 180,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "SRV5 → https://10.13.60.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS denied",
+      "source": "SRV3",
+      "destination": "SRV1",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 160,
+        "deniedBefore": 12,
+        "deniedAfter": 19,
+        "observation": "SRV3 → https://10.13.50.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "controlled gateway isolation",
+      "source": "R1",
+      "destination": "both active trunks",
+      "expectation": "two physical interfaces administratively down",
+      "actual": {
+        "action": "shutdown",
+        "ports": [
+          "GigabitEthernet0/0     unassigned      YES unset  administratively down down ",
+          "GigabitEthernet0/1     unassigned      YES unset  administratively down down "
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HSRP takeover with isolated peer",
+      "source": "R2",
+      "destination": "all 9 virtual gateways",
+      "expectation": "R1 physical and VLAN interfaces offline, R2 active; verify forwarding separately",
+      "actual": {
+        "offlinePorts": [
+          "GigabitEthernet0/0.10",
+          "GigabitEthernet0/0.20",
+          "GigabitEthernet0/0.30",
+          "GigabitEthernet0/0.40",
+          "GigabitEthernet0/1.50",
+          "GigabitEthernet0/1.51",
+          "GigabitEthernet0/1.60",
+          "GigabitEthernet0/1.70",
+          "GigabitEthernet0/1.80"
+        ],
+        "activeVIPs": [
+          "10.13.10.1",
+          "10.13.20.1",
+          "10.13.30.1",
+          "10.13.40.1",
+          "10.13.50.1",
+          "10.13.51.1",
+          "10.13.60.1",
+          "10.13.70.1",
+          "10.13.80.1"
+        ],
+        "isolatedR1StillReportsActive": [
+          "10",
+          "20",
+          "30",
+          "40",
+          "50",
+          "51",
+          "60",
+          "70",
+          "80"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "guest local gateway convergence",
+      "source": "PC4",
+      "destination": "10.13.40.1",
+      "expectation": "reach its own VIP after convergence; retain any lost packets",
+      "actual": [
+        "PC4 → 10.13.40.1: PARTIAL CONNECTIVITY (packet loss)\nPackets: Sent = 4, Received = 3, Lost = 1 (25% loss),",
+        "PC4 → 10.13.40.1: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      ],
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS marker",
+      "source": "PC1",
+      "destination": "SRV1",
+      "expectation": "returned northstar-edge-a",
+      "actual": {
+        "url": "https://10.13.50.10",
+        "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS marker",
+      "source": "PC1",
+      "destination": "SRV2",
+      "expectation": "returned northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS marker",
+      "source": "PC2",
+      "destination": "SRV1",
+      "expectation": "returned northstar-edge-a",
+      "actual": {
+        "url": "https://10.13.50.10",
+        "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS marker",
+      "source": "PC2",
+      "destination": "SRV2",
+      "expectation": "returned northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS marker",
+      "source": "PC3",
+      "destination": "SRV1",
+      "expectation": "returned northstar-edge-a",
+      "actual": {
+        "url": "https://10.13.50.10",
+        "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS marker",
+      "source": "PC3",
+      "destination": "SRV2",
+      "expectation": "returned northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS marker",
+      "source": "SRV1",
+      "destination": "SRV3",
+      "expectation": "returned northstar-ledger",
+      "actual": {
+        "url": "https://10.13.60.10",
+        "marker": "northstar-ledger",
+        "bytes": 214
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS marker",
+      "source": "SRV1",
+      "destination": "SRV4",
+      "expectation": "returned northstar-stock",
+      "actual": {
+        "url": "https://10.13.70.10",
+        "marker": "northstar-stock",
+        "bytes": 212
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS marker",
+      "source": "SRV1",
+      "destination": "SRV5",
+      "expectation": "returned northstar-console",
+      "actual": {
+        "url": "https://10.13.80.10",
+        "marker": "northstar-console",
+        "bytes": 216
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS marker",
+      "source": "SRV2",
+      "destination": "SRV3",
+      "expectation": "returned northstar-ledger",
+      "actual": {
+        "url": "https://10.13.60.10",
+        "marker": "northstar-ledger",
+        "bytes": 214
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS marker",
+      "source": "SRV2",
+      "destination": "SRV4",
+      "expectation": "returned northstar-stock",
+      "actual": {
+        "url": "https://10.13.70.10",
+        "marker": "northstar-stock",
+        "bytes": 212
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS marker",
+      "source": "SRV2",
+      "destination": "SRV5",
+      "expectation": "returned northstar-console",
+      "actual": {
+        "url": "https://10.13.80.10",
+        "marker": "northstar-console",
+        "bytes": 216
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS denied",
+      "source": "PC1",
+      "destination": "SRV3",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R2",
+        "acl": 110,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "PC1 → https://10.13.60.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS denied",
+      "source": "PC2",
+      "destination": "SRV4",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R2",
+        "acl": 120,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "PC2 → https://10.13.70.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS denied",
+      "source": "PC3",
+      "destination": "SRV5",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R2",
+        "acl": 130,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "PC3 → https://10.13.80.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS denied",
+      "source": "PC4",
+      "destination": "SRV1",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R2",
+        "acl": 140,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "PC4 → https://10.13.50.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS denied",
+      "source": "PC4",
+      "destination": "SRV2",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R2",
+        "acl": 140,
+        "deniedBefore": 7,
+        "deniedAfter": 20,
+        "observation": "PC4 → https://10.13.51.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTPS denied",
+      "source": "SRV3",
+      "destination": "SRV4",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R2",
+        "acl": 160,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "SRV3 → https://10.13.70.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "ICMP denied",
+      "source": "PC1",
+      "destination": "PC2",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R2",
+        "acl": 110,
+        "deniedBefore": 12,
+        "deniedAfter": 16,
+        "observation": "PC1 → 10.13.20.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTP denied",
+      "source": "PC1",
+      "destination": "SRV1",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R2",
+        "acl": 110,
+        "deniedBefore": 16,
+        "deniedAfter": 22,
+        "observation": "PC1 → http://10.13.50.10: no answer within 4s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "controlled gateway isolation",
+      "source": "R1",
+      "destination": "both active trunks",
+      "expectation": "two physical interfaces up/up",
+      "actual": {
+        "action": "no shutdown",
+        "ports": [
+          "GigabitEthernet0/0     unassigned      YES unset  up                    up ",
+          "GigabitEthernet0/1     unassigned      YES unset  up                    up "
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HSRP ownership",
+      "source": "R1 + R2",
+      "destination": "all nine virtual gateways",
+      "expectation": "R1 active for every VIP, no split ownership",
+      "actual": {
+        "R1": {
+          "10": [
+            "Active",
+            "local",
+            "unknown",
+            "10.13.10.1"
+          ],
+          "20": [
+            "Active",
+            "local",
+            "unknown",
+            "10.13.20.1"
+          ],
+          "30": [
+            "Active",
+            "local",
+            "unknown",
+            "10.13.30.1"
+          ],
+          "40": [
+            "Active",
+            "local",
+            "unknown",
+            "10.13.40.1"
+          ],
+          "50": [
+            "Active",
+            "local",
+            "unknown",
+            "10.13.50.1"
+          ],
+          "51": [
+            "Active",
+            "local",
+            "unknown",
+            "10.13.51.1"
+          ],
+          "60": [
+            "Active",
+            "local",
+            "unknown",
+            "10.13.60.1"
+          ],
+          "70": [
+            "Active",
+            "local",
+            "unknown",
+            "10.13.70.1"
+          ],
+          "80": [
+            "Active",
+            "local",
+            "unknown",
+            "10.13.80.1"
+          ]
+        },
+        "R2": {
+          "10": [
+            "Standby",
+            "10.13.10.2",
+            "local",
+            "10.13.10.1"
+          ],
+          "20": [
+            "Standby",
+            "10.13.20.2",
+            "local",
+            "10.13.20.1"
+          ],
+          "30": [
+            "Standby",
+            "10.13.30.2",
+            "local",
+            "10.13.30.1"
+          ],
+          "40": [
+            "Standby",
+            "10.13.40.2",
+            "local",
+            "10.13.40.1"
+          ],
+          "50": [
+            "Standby",
+            "10.13.50.2",
+            "local",
+            "10.13.50.1"
+          ],
+          "51": [
+            "Standby",
+            "10.13.51.2",
+            "local",
+            "10.13.51.1"
+          ],
+          "60": [
+            "Standby",
+            "10.13.60.2",
+            "local",
+            "10.13.60.1"
+          ],
+          "70": [
+            "Standby",
+            "10.13.70.2",
+            "local",
+            "10.13.70.1"
+          ],
+          "80": [
+            "Standby",
+            "10.13.80.2",
+            "local",
+            "10.13.80.1"
+          ]
+        }
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "inventory and health",
+      "source": "PTBuilder",
+      "destination": "logical workspace",
+      "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
+      "actual": {
+        "devices": 13,
+        "links": 13,
+        "implicitPowerDevices": 1,
+        "ignoredPowerObjects": [
+          "Power Distribution Device0"
+        ],
+        "matchedPortPairs": 13,
+        "addressDifferences": [],
+        "unnumbered": [
+          "R1:GigabitEthernet0/0",
+          "R1:GigabitEthernet0/1",
+          "R2:GigabitEthernet0/0",
+          "R2:GigabitEthernet0/1"
+        ],
+        "downLinks": [],
+        "duplicateIPs": {}
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "guest local gateway convergence",
+      "source": "PC4",
+      "destination": "10.13.40.1",
+      "expectation": "reach its own VIP after convergence; retain any lost packets",
+      "actual": [
+        "PC4 → 10.13.40.1: PARTIAL CONNECTIVITY (packet loss)\nPackets: Sent = 4, Received = 3, Lost = 1 (25% loss),",
+        "PC4 → 10.13.40.1: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      ],
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS marker",
+      "source": "PC1",
+      "destination": "SRV1",
+      "expectation": "returned northstar-edge-a",
+      "actual": {
+        "url": "https://10.13.50.10",
+        "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS marker",
+      "source": "PC1",
+      "destination": "SRV2",
+      "expectation": "returned northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS marker",
+      "source": "PC2",
+      "destination": "SRV1",
+      "expectation": "returned northstar-edge-a",
+      "actual": {
+        "url": "https://10.13.50.10",
+        "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS marker",
+      "source": "PC2",
+      "destination": "SRV2",
+      "expectation": "returned northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS marker",
+      "source": "PC3",
+      "destination": "SRV1",
+      "expectation": "returned northstar-edge-a",
+      "actual": {
+        "url": "https://10.13.50.10",
+        "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS marker",
+      "source": "PC3",
+      "destination": "SRV2",
+      "expectation": "returned northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS marker",
+      "source": "SRV1",
+      "destination": "SRV3",
+      "expectation": "returned northstar-ledger",
+      "actual": {
+        "url": "https://10.13.60.10",
+        "marker": "northstar-ledger",
+        "bytes": 214
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS marker",
+      "source": "SRV1",
+      "destination": "SRV4",
+      "expectation": "returned northstar-stock",
+      "actual": {
+        "url": "https://10.13.70.10",
+        "marker": "northstar-stock",
+        "bytes": 212
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS marker",
+      "source": "SRV1",
+      "destination": "SRV5",
+      "expectation": "returned northstar-console",
+      "actual": {
+        "url": "https://10.13.80.10",
+        "marker": "northstar-console",
+        "bytes": 216
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS marker",
+      "source": "SRV2",
+      "destination": "SRV3",
+      "expectation": "returned northstar-ledger",
+      "actual": {
+        "url": "https://10.13.60.10",
+        "marker": "northstar-ledger",
+        "bytes": 214
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS marker",
+      "source": "SRV2",
+      "destination": "SRV4",
+      "expectation": "returned northstar-stock",
+      "actual": {
+        "url": "https://10.13.70.10",
+        "marker": "northstar-stock",
+        "bytes": 212
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS marker",
+      "source": "SRV2",
+      "destination": "SRV5",
+      "expectation": "returned northstar-console",
+      "actual": {
+        "url": "https://10.13.80.10",
+        "marker": "northstar-console",
+        "bytes": 216
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS denied",
+      "source": "PC1",
+      "destination": "SRV3",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "deniedBefore": 66,
+        "deniedAfter": 73,
+        "observation": "PC1 → https://10.13.60.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS denied",
+      "source": "PC2",
+      "destination": "SRV4",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 120,
+        "deniedBefore": 54,
+        "deniedAfter": 61,
+        "observation": "PC2 → https://10.13.70.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS denied",
+      "source": "PC3",
+      "destination": "SRV5",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 130,
+        "deniedBefore": 54,
+        "deniedAfter": 61,
+        "observation": "PC3 → https://10.13.80.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS denied",
+      "source": "PC4",
+      "destination": "SRV1",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 140,
+        "deniedBefore": 50,
+        "deniedAfter": 57,
+        "observation": "PC4 → https://10.13.50.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS denied",
+      "source": "PC4",
+      "destination": "SRV2",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 140,
+        "deniedBefore": 57,
+        "deniedAfter": 70,
+        "observation": "PC4 → https://10.13.51.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTPS denied",
+      "source": "SRV3",
+      "destination": "SRV4",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 160,
+        "deniedBefore": 24,
+        "deniedAfter": 31,
+        "observation": "SRV3 → https://10.13.70.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "ICMP denied",
+      "source": "PC1",
+      "destination": "PC2",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "deniedBefore": 78,
+        "deniedAfter": 82,
+        "observation": "PC1 → 10.13.20.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTP denied",
+      "source": "PC1",
+      "destination": "SRV1",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "deniedBefore": 82,
+        "deniedAfter": 88,
+        "observation": "PC1 → http://10.13.50.10: no answer within 4s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "persist IOS",
+      "source": "R1",
+      "destination": "startup-config",
+      "expectation": "privileged save accepted",
+      "actual": {
+        "confirmation": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "persist IOS",
+      "source": "R2",
+      "destination": "startup-config",
+      "expectation": "privileged save accepted",
+      "actual": {
+        "confirmation": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "persist IOS",
+      "source": "SW1",
+      "destination": "startup-config",
+      "expectation": "privileged save accepted",
+      "actual": {
+        "confirmation": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "persist IOS",
+      "source": "SW2",
+      "destination": "startup-config",
+      "expectation": "privileged save accepted",
+      "actual": {
+        "confirmation": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "native presentation",
+      "source": "saved project",
+      "destination": "logical workspace",
+      "expectation": "17 notes and narrative round-trip",
+      "actual": {
+        "devices": 13,
+        "links": 13,
+        "implicitPowerDevices": 1,
+        "ignoredPowerObjects": [
+          "Power Distribution Device0"
+        ],
+        "matchedNotes": 17,
+        "projectDescription": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "inventory and health",
+      "source": "PTBuilder",
+      "destination": "logical workspace",
+      "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
+      "actual": {
+        "devices": 13,
+        "links": 13,
+        "implicitPowerDevices": 1,
+        "ignoredPowerObjects": [
+          "Power Distribution Device0"
+        ],
+        "matchedPortPairs": 13,
+        "addressDifferences": [],
+        "unnumbered": [
+          "R1:GigabitEthernet0/0",
+          "R1:GigabitEthernet0/1",
+          "R2:GigabitEthernet0/0",
+          "R2:GigabitEthernet0/1"
+        ],
+        "downLinks": [],
+        "duplicateIPs": {}
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HSRP ownership",
+      "source": "R1 + R2",
+      "destination": "all nine virtual gateways",
+      "expectation": "R1 active for every VIP, no split ownership",
+      "actual": {
+        "R1": {
+          "10": [
+            "Active",
+            "local",
+            "10.13.10.3",
+            "10.13.10.1"
+          ],
+          "20": [
+            "Active",
+            "local",
+            "10.13.20.3",
+            "10.13.20.1"
+          ],
+          "30": [
+            "Active",
+            "local",
+            "10.13.30.3",
+            "10.13.30.1"
+          ],
+          "40": [
+            "Active",
+            "local",
+            "10.13.40.3",
+            "10.13.40.1"
+          ],
+          "50": [
+            "Active",
+            "local",
+            "10.13.50.3",
+            "10.13.50.1"
+          ],
+          "51": [
+            "Active",
+            "local",
+            "10.13.51.3",
+            "10.13.51.1"
+          ],
+          "60": [
+            "Active",
+            "local",
+            "10.13.60.3",
+            "10.13.60.1"
+          ],
+          "70": [
+            "Active",
+            "local",
+            "10.13.70.3",
+            "10.13.70.1"
+          ],
+          "80": [
+            "Active",
+            "local",
+            "10.13.80.3",
+            "10.13.80.1"
+          ]
+        },
+        "R2": {
+          "10": [
+            "Standby",
+            "10.13.10.2",
+            "local",
+            "10.13.10.1"
+          ],
+          "20": [
+            "Standby",
+            "10.13.20.2",
+            "local",
+            "10.13.20.1"
+          ],
+          "30": [
+            "Standby",
+            "10.13.30.2",
+            "local",
+            "10.13.30.1"
+          ],
+          "40": [
+            "Standby",
+            "10.13.40.2",
+            "local",
+            "10.13.40.1"
+          ],
+          "50": [
+            "Standby",
+            "10.13.50.2",
+            "local",
+            "10.13.50.1"
+          ],
+          "51": [
+            "Standby",
+            "10.13.51.2",
+            "local",
+            "10.13.51.1"
+          ],
+          "60": [
+            "Standby",
+            "10.13.60.2",
+            "local",
+            "10.13.60.1"
+          ],
+          "70": [
+            "Standby",
+            "10.13.70.2",
+            "local",
+            "10.13.70.1"
+          ],
+          "80": [
+            "Standby",
+            "10.13.80.2",
+            "local",
+            "10.13.80.1"
+          ]
+        }
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "exact ACLs and interface bindings",
+      "source": "R1",
+      "destination": "all trust zones",
+      "expectation": "approved commands, correct order, inbound attachment and final deny",
+      "actual": [
+        {
+          "id": "110",
+          "port": "GigabitEthernet0/0.10",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "120",
+          "port": "GigabitEthernet0/0.20",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "130",
+          "port": "GigabitEthernet0/0.30",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "140",
+          "port": "GigabitEthernet0/0.40",
+          "matches": true,
+          "attached": true,
+          "rules": 3
+        },
+        {
+          "id": "150",
+          "port": "GigabitEthernet0/1.50",
+          "matches": true,
+          "attached": true,
+          "rules": 9
+        },
+        {
+          "id": "151",
+          "port": "GigabitEthernet0/1.51",
+          "matches": true,
+          "attached": true,
+          "rules": 9
+        },
+        {
+          "id": "160",
+          "port": "GigabitEthernet0/1.60",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "170",
+          "port": "GigabitEthernet0/1.70",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "180",
+          "port": "GigabitEthernet0/1.80",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "exact ACLs and interface bindings",
+      "source": "R2",
+      "destination": "all trust zones",
+      "expectation": "approved commands, correct order, inbound attachment and final deny",
+      "actual": [
+        {
+          "id": "110",
+          "port": "GigabitEthernet0/0.10",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "120",
+          "port": "GigabitEthernet0/0.20",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "130",
+          "port": "GigabitEthernet0/0.30",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "140",
+          "port": "GigabitEthernet0/0.40",
+          "matches": true,
+          "attached": true,
+          "rules": 3
+        },
+        {
+          "id": "150",
+          "port": "GigabitEthernet0/1.50",
+          "matches": true,
+          "attached": true,
+          "rules": 9
+        },
+        {
+          "id": "151",
+          "port": "GigabitEthernet0/1.51",
+          "matches": true,
+          "attached": true,
+          "rules": 9
+        },
+        {
+          "id": "160",
+          "port": "GigabitEthernet0/1.60",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "170",
+          "port": "GigabitEthernet0/1.70",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        },
+        {
+          "id": "180",
+          "port": "GigabitEthernet0/1.80",
+          "matches": true,
+          "attached": true,
+          "rules": 5
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "port isolation",
+      "source": "SW1",
+      "destination": "access and distribution",
+      "expectation": "role VLANs and single-MAC ports; BPDU guard; restricted trunks; spare ports and VTY closed",
+      "actual": {
+        "securedVLANs": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "trunks": 2,
+        "closedPorts": 20,
+        "vtyDisabled": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "port isolation",
+      "source": "SW2",
+      "destination": "access and distribution",
+      "expectation": "role VLANs and single-MAC ports; BPDU guard; restricted trunks; spare ports and VTY closed",
+      "actual": {
+        "securedVLANs": [
+          50,
+          51,
+          60,
+          70,
+          80
+        ],
+        "trunks": 2,
+        "closedPorts": 19,
+        "vtyDisabled": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "guest local gateway convergence",
+      "source": "PC4",
+      "destination": "10.13.40.1",
+      "expectation": "reach its own VIP after convergence; retain any lost packets",
+      "actual": [
+        "PC4 → 10.13.40.1: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS marker",
+      "source": "PC1",
+      "destination": "SRV1",
+      "expectation": "returned northstar-edge-a",
+      "actual": {
+        "url": "https://10.13.50.10",
+        "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS marker",
+      "source": "PC1",
+      "destination": "SRV2",
+      "expectation": "returned northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS marker",
+      "source": "PC2",
+      "destination": "SRV1",
+      "expectation": "returned northstar-edge-a",
+      "actual": {
+        "url": "https://10.13.50.10",
+        "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS marker",
+      "source": "PC2",
+      "destination": "SRV2",
+      "expectation": "returned northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS marker",
+      "source": "PC3",
+      "destination": "SRV1",
+      "expectation": "returned northstar-edge-a",
+      "actual": {
+        "url": "https://10.13.50.10",
+        "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS marker",
+      "source": "PC3",
+      "destination": "SRV2",
+      "expectation": "returned northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS marker",
+      "source": "SRV1",
+      "destination": "SRV3",
+      "expectation": "returned northstar-ledger",
+      "actual": {
+        "url": "https://10.13.60.10",
+        "marker": "northstar-ledger",
+        "bytes": 214
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS marker",
+      "source": "SRV1",
+      "destination": "SRV4",
+      "expectation": "returned northstar-stock",
+      "actual": {
+        "url": "https://10.13.70.10",
+        "marker": "northstar-stock",
+        "bytes": 212
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS marker",
+      "source": "SRV1",
+      "destination": "SRV5",
+      "expectation": "returned northstar-console",
+      "actual": {
+        "url": "https://10.13.80.10",
+        "marker": "northstar-console",
+        "bytes": 216
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS marker",
+      "source": "SRV2",
+      "destination": "SRV3",
+      "expectation": "returned northstar-ledger",
+      "actual": {
+        "url": "https://10.13.60.10",
+        "marker": "northstar-ledger",
+        "bytes": 214
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS marker",
+      "source": "SRV2",
+      "destination": "SRV4",
+      "expectation": "returned northstar-stock",
+      "actual": {
+        "url": "https://10.13.70.10",
+        "marker": "northstar-stock",
+        "bytes": 212
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS marker",
+      "source": "SRV2",
+      "destination": "SRV5",
+      "expectation": "returned northstar-console",
+      "actual": {
+        "url": "https://10.13.80.10",
+        "marker": "northstar-console",
+        "bytes": 216
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "PC1",
+      "destination": "SRV3",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "PC1 → https://10.13.60.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "PC1",
+      "destination": "SRV4",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "deniedBefore": 7,
+        "deniedAfter": 20,
+        "observation": "PC1 → https://10.13.70.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "PC1",
+      "destination": "SRV5",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "deniedBefore": 20,
+        "deniedAfter": 38,
+        "observation": "PC1 → https://10.13.80.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "PC2",
+      "destination": "SRV3",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 120,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "PC2 → https://10.13.60.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "PC2",
+      "destination": "SRV4",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 120,
+        "deniedBefore": 7,
+        "deniedAfter": 20,
+        "observation": "PC2 → https://10.13.70.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "PC2",
+      "destination": "SRV5",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 120,
+        "deniedBefore": 20,
+        "deniedAfter": 38,
+        "observation": "PC2 → https://10.13.80.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "PC3",
+      "destination": "SRV3",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 130,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "PC3 → https://10.13.60.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "PC3",
+      "destination": "SRV4",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 130,
+        "deniedBefore": 7,
+        "deniedAfter": 20,
+        "observation": "PC3 → https://10.13.70.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "PC3",
+      "destination": "SRV5",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 130,
+        "deniedBefore": 20,
+        "deniedAfter": 38,
+        "observation": "PC3 → https://10.13.80.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "PC4",
+      "destination": "SRV1",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 140,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "PC4 → https://10.13.50.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "PC4",
+      "destination": "SRV2",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 140,
+        "deniedBefore": 7,
+        "deniedAfter": 20,
+        "observation": "PC4 → https://10.13.51.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "PC4",
+      "destination": "SRV5",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 140,
+        "deniedBefore": 20,
+        "deniedAfter": 38,
+        "observation": "PC4 → https://10.13.80.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "ICMP denied",
+      "source": "PC1",
+      "destination": "PC2",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "deniedBefore": 50,
+        "deniedAfter": 54,
+        "observation": "PC1 → 10.13.20.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "ICMP denied",
+      "source": "PC2",
+      "destination": "PC3",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 120,
+        "deniedBefore": 50,
+        "deniedAfter": 54,
+        "observation": "PC2 → 10.13.30.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "ICMP denied",
+      "source": "PC3",
+      "destination": "PC1",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 130,
+        "deniedBefore": 50,
+        "deniedAfter": 54,
+        "observation": "PC3 → 10.13.10.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTP denied",
+      "source": "PC1",
+      "destination": "SRV1",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "deniedBefore": 54,
+        "deniedAfter": 60,
+        "observation": "PC1 → http://10.13.50.10: no answer within 4s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "SRV1",
+      "destination": "SRV2",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 150,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "SRV1 → https://10.13.51.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "SRV3",
+      "destination": "SRV4",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 160,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "SRV3 → https://10.13.70.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "SRV4",
+      "destination": "SRV5",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 170,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "SRV4 → https://10.13.80.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "SRV5",
+      "destination": "SRV3",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 180,
+        "deniedBefore": 0,
+        "deniedAfter": 7,
+        "observation": "SRV5 → https://10.13.60.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTPS denied",
+      "source": "SRV3",
+      "destination": "SRV1",
+      "expectation": "connection fails and matching inbound deny counter increases",
+      "actual": {
+        "router": "R1",
+        "acl": 160,
+        "deniedBefore": 12,
+        "deniedAfter": 19,
+        "observation": "SRV3 → https://10.13.50.10: no answer within 5s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "scope": "Local TLS clients, gateways and origins with disposable trust roots and signed synthetic access tokens. No external IdP or managed fleet.",
+  "passedTests": [
+    "TestClassifiedReleaseAndContainment",
+    "TestExpiredSnapshotCannotBeFreshenedByQuarantine",
+    "TestLabelBindingAndWorkloadIdentity",
+    "TestMalformedInputDoesNotCreateReport",
+    "TestProofClientTLSBoundaries",
+    "TestProofLiveDeviceRegistry",
+    "TestProofMinimalAudit",
+    "TestProofMissingOrStaleRegistryAtStartup",
+    "TestProofRejectsUnsafeAppConfiguration",
+    "TestProofRoleResourceNetworkAndHeaders",
+    "TestProofTokenClaimsAndRequestShape",
+    "TestProofUnavailableOriginDoesNotFallBack",
+    "TestProofUpstreamTLSAndRedirect"
+  ],
+  "passedSubtests": 100,
+  "incidentExercise": [
+    {
+      "time": "2026-12-16T05:23:34Z",
+      "decision": "allow",
+      "status": 200,
+      "reason": "authorized",
+      "app": "/ledger",
+      "duration_ms": 9
+    },
+    {
+      "time": "2026-12-16T05:23:34Z",
+      "decision": "allow",
+      "status": 200,
+      "reason": "authorized",
+      "app": "/stock",
+      "duration_ms": 10
+    },
+    {
+      "time": "2026-12-16T05:23:34Z",
+      "decision": "allow",
+      "status": 200,
+      "reason": "authorized",
+      "app": "/console",
+      "duration_ms": 9
+    },
+    {
+      "time": "2026-12-16T05:23:34Z",
+      "decision": "allow",
+      "status": 200,
+      "reason": "authorized",
+      "app": "/ledger",
+      "duration_ms": 10
+    },
+    {
+      "time": "2026-12-16T05:23:34Z",
+      "decision": "deny",
+      "status": 403,
+      "reason": "posture_or_revocation",
+      "app": "/ledger",
+      "duration_ms": 1
+    },
+    {
+      "time": "2026-12-16T05:23:34Z",
+      "decision": "deny",
+      "status": 403,
+      "reason": "posture_or_revocation",
+      "app": "/ledger",
+      "duration_ms": 1
+    },
+    {
+      "time": "2026-12-16T05:23:34Z",
+      "decision": "deny",
+      "status": 403,
+      "reason": "posture_or_revocation",
+      "app": "/ledger",
+      "duration_ms": 1
+    },
+    {
+      "time": "2026-12-16T05:23:34Z",
+      "decision": "deny",
+      "status": 403,
+      "reason": "posture_or_revocation",
+      "app": "/ledger",
+      "duration_ms": 0
+    },
+    {
+      "time": "2026-12-16T05:23:34Z",
+      "decision": "deny",
+      "status": 403,
+      "reason": "posture_or_revocation",
+      "app": "/ledger",
+      "duration_ms": 1
+    },
+    {
+      "time": "2026-12-16T05:23:34Z",
+      "decision": "allow",
+      "status": 200,
+      "reason": "authorized",
+      "app": "/ledger",
+      "duration_ms": 9
+    },
+    {
+      "time": "2026-12-16T05:23:34Z",
+      "decision": "error",
+      "status": 502,
+      "reason": "origin_response",
+      "app": "/ledger",
+      "duration_ms": 9
+    },
+    {
+      "time": "2026-12-16T05:23:34Z",
+      "decision": "allow",
+      "status": 200,
+      "reason": "authorized",
+      "app": "/ledger",
+      "duration_ms": 10
+    }
+  ],
+  "observedAlerts": {
+    "window_seconds": 300,
+    "counts": {
+      "allow": 6,
+      "posture_or_revocation": 5,
+      "slow": 0,
+      "deny": 5,
+      "error": 1
+    },
+    "alerts": [
+      "deny_burst",
+      "posture_denial",
+      "service_failure"
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+---
+- name: Install one approved Linux release at a time on pre-enrolled nodes
+  hosts: northstar
+  gather_facts: false
+  serial: 1
+  any_errors_fatal: true
+  become: true
+  vars:
+    release_dir: /opt/northstar/{{ approved_sha256 }}
+    service: northstar@{{ mode }}.service
+  tasks:
+    - name: Require explicit approval and one node per operation
+      ansible.builtin.assert:
+        that:
+          - confirm_rollout | default(false) | bool
+          - ansible_play_hosts_all | length == 1
+          - mode in ['edge', 'origin']
+          - approved_sha256 is match('^[a-f0-9]{64}$')
+          - policy_name is match('^(edge-[ab]|origin-[a-z][a-z0-9-]*)$')
+          - policy_name.startswith(mode + '-')
+    - name: Check pre-positioned non-secret policy against this build
+      ansible.builtin.stat:
+        path: /etc/branch-access/policy.json
+        checksum_algorithm: sha256
+      register: policy
+    - name: Refuse mismatched node or unreviewed release
+      ansible.builtin.assert:
+        that:
+          - policy.stat.isreg and policy.stat.uid == 0 and policy.stat.mode == '0640'
+          - listen_address == (lookup('ansible.builtin.file', playbook_dir + '/../build/' + policy_name + '.json') | from_json).listen.split(':')[0]
+          - policy.stat.checksum == (lookup('ansible.builtin.file', playbook_dir + '/../build/' + policy_name + '.json', rstrip=false) | hash('sha256'))
+    - name: Create the release directory
+      ansible.builtin.file:
+        path: '{{ release_dir }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+    - name: Copy release into inactive directory
+      ansible.builtin.copy:
+        src: ../build/northstar
+        dest: '{{ release_dir }}/northstar'
+        owner: root
+        group: root
+        mode: '0755'
+        force: false
+    - name: Inspect staged executable
+      ansible.builtin.stat:
+        path: '{{ release_dir }}/northstar'
+        checksum_algorithm: sha256
+      register: binary
+    - name: Verify the approved checksum before executing
+      ansible.builtin.assert:
+        that:
+          - binary.stat.isreg and binary.stat.uid == 0 and binary.stat.mode == '0755'
+          - binary.stat.checksum == approved_sha256
+    - name: Verify local credentials and configuration as the service account
+      become_user: northstar
+      ansible.builtin.command:
+        argv: ['{{ release_dir }}/northstar', -check, -mode, '{{ mode }}', -dir, /etc/branch-access]
+      changed_when: false
+    - name: Read the last active binary target
+      ansible.builtin.stat:
+        path: /opt/northstar/current
+        follow: false
+      register: previous
+    - name: Require a managed target for rollback
+      ansible.builtin.assert:
+        that:
+          - not previous.stat.exists or (previous.stat.islnk and previous.stat.lnk_source is match('^/opt/northstar/[a-f0-9]{64}$'))
+    - name: Install the sandbox unit
+      ansible.builtin.copy:
+        src: northstar@.service
+        dest: /etc/systemd/system/northstar@.service
+        mode: '0644'
+        owner: root
+        group: root
+    - name: Activate the approved executable
+      block:
+        - name: Select staged binary
+          ansible.builtin.file:
+            src: '{{ release_dir }}'
+            dest: /opt/northstar/current
+            state: link
+            force: true
+        - name: Start the selected mode
+          ansible.builtin.systemd_service:
+            name: '{{ service }}'
+            daemon_reload: true
+            enabled: true
+            state: restarted
+        - name: Require the selected node to accept TCP connections
+          ansible.builtin.wait_for:
+            host: '{{ listen_address }}'
+            port: 443
+            timeout: 15
+            state: started
+      rescue:
+        - name: Stop the failed release
+          ansible.builtin.systemd_service:
+            name: '{{ service }}'
+            state: stopped
+            enabled: false
+        - name: Restore the previous selection if available
+          ansible.builtin.file:
+            src: '{{ previous.stat.lnk_source }}'
+            dest: /opt/northstar/current
+            state: link
+            force: true
+          when: previous.stat.exists
+        - name: Resume the previous binary
+          ansible.builtin.systemd_service:
+            name: '{{ service }}'
+            state: started
+            enabled: true
+          when: previous.stat.exists
+        - name: Halt rollout for operator review
+          ansible.builtin.fail:
+            msg: Activation failed. Check the selected binary, policy, credentials and unit before retrying.

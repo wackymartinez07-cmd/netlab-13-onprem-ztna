@@ -1,0 +1,90 @@
+{
+  "description": "13   /   Northstar   |   Seven pillars of Zero Trust\nFinance can read the ledger, Operations can check stock, and IT can inspect the console. Visitors have no private application access. No role may connect directly to a protected server.\nTry it: browse to https://10.13.50.10 from PC1, then try https://10.13.60.10 directly. Check ACL 110. Isolate both R1 trunks, check all R2 HSRP groups and restore R1.\nThe HTTPS pages are transport markers only. The Go application and integration tests enforce identity, managed devices, per-resource grants, classification, mTLS, live revocation and audit.\nPillars: User; Device; Applications and Workloads; Data; Network and Environment; Automation and Orchestration; Visibility and Analytics.",
+  "notes": [
+    {
+      "x": 33,
+      "y": 26,
+      "text": "<table width=\"348\" cellspacing=\"0\" cellpadding=\"11\"><tr><td bgcolor=\"#142D48\" align=\"left\"><span style=\"font-size:12px;color:#77E0CD;font-weight:bold;\">FIELD LAB   /   13     ZERO TRUST</span><br><span style=\"font-size:22px;color:#FFFFFF;font-weight:bold;\">No direct route to data</span></td></tr><tr><td bgcolor=\"#F0F5FA\" align=\"left\"><span style=\"font-size:14px;color:#162F49;\">It is payroll day. Finance needs the<br>ledger, but a visitor has joined from an<br>unmanaged laptop.</span></td></tr><tr><td bgcolor=\"#E4EFFB\" align=\"left\"><span style=\"font-size:12px;color:#135A97;font-weight:bold;\">TRY IT</span><br><span style=\"font-size:14px;color:#162F49;\">From PC1, open Access A over HTTPS. Then<br>try Ledger directly. Check the deny<br>counter on ACL 110.</span></td></tr></table>"
+    },
+    {
+      "x": 1500,
+      "y": 26,
+      "text": "<table width=\"369\" cellspacing=\"2\" cellpadding=\"8\"><tr><td bgcolor=\"#142D48\" colspan=\"3\" align=\"left\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">APPLICATION GRANTS   /   VIA EITHER EDGE</span></td></tr><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">Finance</span></td><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">ledger:read</span></td><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">SRV3</span></td></tr><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">Operations</span></td><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:13px;color:#564794;font-weight:bold;\">stock:read</span></td><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">SRV4</span></td></tr><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">IT admin</span></td><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">console:read</span></td><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">SRV5</span></td></tr><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">Guest</span></td><td bgcolor=\"#FCE9E3\" align=\"center\"><span style=\"font-size:13px;color:#9A3F28;font-weight:bold;\">No access</span></td><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">Blocked</span></td></tr><tr><td bgcolor=\"#F0F5FA\" colspan=\"3\" align=\"left\"><span style=\"font-size:13px;color:#405B73;\">Role + network + device must agree.<br>Direct client-to-origin traffic is blocked.</span></td></tr></table>"
+    },
+    {
+      "x": 462,
+      "y": 50,
+      "text": "<table width=\"195\" cellspacing=\"0\" cellpadding=\"7\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:14px;color:#026C67;font-weight:bold;\">R1   /   Preferred</span><br><span style=\"font-size:13px;color:#162F49;\">Priority 110   ·   .2</span></td></tr></table>"
+    },
+    {
+      "x": 1216,
+      "y": 50,
+      "text": "<table width=\"195\" cellspacing=\"0\" cellpadding=\"7\"><tr><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:14px;color:#564794;font-weight:bold;\">R2   /   Standby</span><br><span style=\"font-size:13px;color:#162F49;\">Priority 100   ·   .3</span></td></tr></table>"
+    },
+    {
+      "x": 791,
+      "y": 54,
+      "text": "<table width=\"285\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">HSRP   /   9 VIPs   ·   .1 in every VLAN</span></td></tr></table>"
+    },
+    {
+      "x": 68,
+      "y": 296,
+      "text": "<table width=\"317\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">SW1    /    WORKFORCE      ·      VLAN 10–40</span></td></tr></table>"
+    },
+    {
+      "x": 1483,
+      "y": 296,
+      "text": "<table width=\"383\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">SW2    /    ON PREMISES      ·      EDGE + ORIGINS</span></td></tr></table>"
+    },
+    {
+      "x": 639,
+      "y": 266,
+      "text": "<table width=\"575\" cellspacing=\"1\" cellpadding=\"6\"><tr><td bgcolor=\"#142D48\" colspan=\"4\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">ZERO TRUST    /    Seven pillars</span></td></tr><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">1  User   ·   MFA</span></td><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:13px;color:#564794;font-weight:bold;\">2  Device   ·   mTLS</span></td><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">3  Apps   ·   Roles</span></td><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">4  Data   ·   Labels</span></td></tr><tr><td bgcolor=\"#F0F5FA\" colspan=\"4\" align=\"center\"><span style=\"font-size:13px;color:#162F49;font-weight:bold;\">5  Network isolation     /     6  Orchestration     /     7  Visibility + analytics</span></td></tr><tr><td bgcolor=\"#E4EFFB\" colspan=\"4\" align=\"center\"><span style=\"font-size:13px;color:#135A97;\">Packet Tracer checks paths. The companion gateway checks identity and posture.</span></td></tr></table>"
+    },
+    {
+      "x": 29,
+      "y": 604,
+      "text": "<table width=\"184\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#135A97\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">V10  /  Finance</span></td></tr><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#162F49;\">10.13.10.11/24  ·  F0/1</span></td></tr></table>"
+    },
+    {
+      "x": 244,
+      "y": 604,
+      "text": "<table width=\"184\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#564794\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">V20  /  Operations</span></td></tr><tr><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:13px;color:#162F49;\">10.13.20.11/24  ·  F0/2</span></td></tr></table>"
+    },
+    {
+      "x": 459,
+      "y": 604,
+      "text": "<table width=\"184\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#8C5007\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">V30  /  IT admin</span></td></tr><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#162F49;\">10.13.30.11/24  ·  F0/3</span></td></tr></table>"
+    },
+    {
+      "x": 674,
+      "y": 604,
+      "text": "<table width=\"184\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#9A3F28\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">V40  /  Guest</span></td></tr><tr><td bgcolor=\"#FCE9E3\" align=\"center\"><span style=\"font-size:13px;color:#162F49;\">10.13.40.11/24  ·  F0/4</span></td></tr></table>"
+    },
+    {
+      "x": 902,
+      "y": 604,
+      "text": "<table width=\"184\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#142D48\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">V50  /  Access A</span></td></tr><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#162F49;\">10.13.50.10/24  ·  F0/1</span></td></tr></table>"
+    },
+    {
+      "x": 1114,
+      "y": 604,
+      "text": "<table width=\"184\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#142D48\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">V51  /  Access B</span></td></tr><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#162F49;\">10.13.51.10/24  ·  F0/2</span></td></tr></table>"
+    },
+    {
+      "x": 1326,
+      "y": 604,
+      "text": "<table width=\"184\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#135A97\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">V60  /  Ledger</span></td></tr><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#162F49;\">10.13.60.10/24  ·  F0/3</span></td></tr></table>"
+    },
+    {
+      "x": 1538,
+      "y": 604,
+      "text": "<table width=\"184\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#564794\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">V70  /  Stock</span></td></tr><tr><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:13px;color:#162F49;\">10.13.70.10/24  ·  F0/4</span></td></tr></table>"
+    },
+    {
+      "x": 1750,
+      "y": 604,
+      "text": "<table width=\"184\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#8C5007\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">V80  /  Console</span></td></tr><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#162F49;\">10.13.80.10/24  ·  F0/5</span></td></tr></table>"
+    }
+  ]
+}

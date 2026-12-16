@@ -1,0 +1,67 @@
+{
+  "name": "Northstar - private application access",
+  "devices": [
+{% for router in ['R1', 'R2'] %}
+    {
+      "name": "{{ router }}", "model": "2911", "category": "router", "role": "core_router",
+      "x": {{ 717 if router == 'R1' else 1153 }}, "y": 88,
+      "interfaces": {
+{% for z in zones %}
+        "{{ z.parent }}.{{ z.id }}": "{{ z[router] }}/24"{{ ',' if not loop.last }}
+{% endfor %}
+      },
+      "gateway": "", "interfaces_v6": {}, "gateway_v6": "", "vlan": 0, "wireless": false, "ap": ""
+    },
+{% endfor %}
+{% for side in sides %}
+    {
+      "name": "{{ side.switch }}", "model": "2960-24TT", "category": "switch", "role": "access_switch",
+      "x": {{ side.x }}, "y": 314, "interfaces": {}, "gateway": "",
+      "interfaces_v6": {}, "gateway_v6": "", "vlan": 0, "wireless": false, "ap": ""
+    },
+{% endfor %}
+{% for z in zones %}
+    {
+      "name": "{{ z.device }}", "model": "{{ 'PC-PT' if z.user else 'Server-PT' }}",
+      "category": "{{ 'pc' if z.user else 'server' }}", "role": "{{ 'end_host' if z.user else 'server_host' }}",
+      "x": {{ z.x }}, "y": 541, "interfaces": {"FastEthernet0": "{{ z.host }}/24"},
+      "gateway": "{{ z.vip }}", "interfaces_v6": {}, "gateway_v6": "", "vlan": {{ z.id }}, "wireless": false, "ap": ""
+    }{{ ',' if not loop.last }}
+{% endfor %}
+  ],
+  "links": [
+{% for side in sides %}
+{% for router in ['R1', 'R2'] %}
+    {"device_a": "{{ router }}", "port_a": "{{ side.parent }}", "device_b": "{{ side.switch }}", "port_b": "GigabitEthernet0/{{ loop.index }}", "cable": "straight"},
+{% endfor %}
+{% endfor %}
+{% for z in zones %}
+    {"device_a": "{{ z.switch }}", "port_a": "{{ z.port }}", "device_b": "{{ z.device }}", "port_b": "FastEthernet0", "cable": "straight"}{{ ',' if not loop.last }}
+{% endfor %}
+  ],
+  "vlans": [
+{% for z in zones %}
+    {"vlan_id": {{ z.id }}, "name": "{{ z.label }}", "subnet": "{{ z.cidr }}"}{{ ',' if not loop.last }}
+{% endfor %}
+  ],
+  "access_ports": [
+{% for z in zones %}
+    {"switch": "{{ z.switch }}", "port": "{{ z.port }}", "vlan_id": {{ z.id }}}{{ ',' if not loop.last }}
+{% endfor %}
+  ],
+  "trunks": [
+{% for side in sides %}
+    {"switch": "{{ side.switch }}", "port": "GigabitEthernet0/1", "allowed_vlans": {{ side.vlans | to_json }}, "native_vlan": 1, "encapsulation": "dot1q"},
+    {"switch": "{{ side.switch }}", "port": "GigabitEthernet0/2", "allowed_vlans": {{ side.vlans | to_json }}, "native_vlan": 1, "encapsulation": "dot1q"}{{ ',' if not loop.last }}
+{% endfor %}
+  ],
+  "subinterfaces": [
+{% for z in zones %}
+    {"router": "R1", "parent_port": "{{ z.parent }}", "vlan_id": {{ z.id }}, "ip_cidr": "{{ z.R1 }}/24", "encapsulation": "dot1Q"},
+    {"router": "R2", "parent_port": "{{ z.parent }}", "vlan_id": {{ z.id }}, "ip_cidr": "{{ z.R2 }}/24", "encapsulation": "dot1Q"}{{ ',' if not loop.last }}
+{% endfor %}
+  ],
+  "extra_cli": {{ commands | to_nice_json(indent=2) }},
+  "modules": [], "dhcp_pools": [], "static_routes": [], "ospf_configs": [],
+  "rip_configs": [], "eigrp_configs": [], "validations": [], "dual_stack": false, "errors": [], "warnings": []
+}

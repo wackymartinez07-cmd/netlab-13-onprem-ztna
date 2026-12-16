@@ -1,0 +1,45 @@
+{
+  "site_cidr": "10.13.0.0/16",
+  "lan_ids": [
+    10,
+    20,
+    30,
+    40,
+    50,
+    51,
+    60,
+    70,
+    80
+  ],
+  "wan_count": 0,
+  "priorities": {
+    "R1": 110,
+    "R2": 100
+  },
+  "identity": {
+    "issuer": "https://id.corp.test",
+    "audience": "urn:branch:access",
+    "client_id": "branch-client"
+  },
+  "connector_uris": [
+    "spiffe://northstar.test/edge/a",
+    "spiffe://northstar.test/edge/b"
+  ],
+  "grants": [
+    {
+      "role": "finance",
+      "service": "ledger",
+      "classification": "restricted-finance"
+    },
+    {
+      "role": "operations",
+      "service": "stock",
+      "classification": "internal-operations"
+    },
+    {
+      "role": "it-admin",
+      "service": "console",
+      "classification": "privileged-it"
+    }
+  ]
+}
