@@ -1,180 +1,225 @@
 {
-  "description": "13   /   NORTHSTAR     •     TWO BRANCHES, ONE PRIVATE DATA CENTRE\nPayroll closes at 17:00. Chicago and Dallas must keep working while two colleagues dial in from home. The public help desk is not an entrance to private applications.\nFrom LT1 or LT2, browse https://198.51.100.10 and .11. From PC9 only .12 should open. Try going from that portal to SRV3 directly. Compare R5 ACL 199 and R1 ACL 152.\nHQ-only console. Both branches and the two named remote egress addresses receive only their role's application, through a managed edge. The simulator proves network paths. The separate mTLS gateway checks site, identity, device posture and authority on every request.\nZero Trust: User; Device; Applications and Workloads; Data; Network and Environment; Automation and Orchestration; Visibility and Analytics.",
+  "description": "13   /   NORTHSTAR    •    PROVIDER FAILURE AT PAYROLL CLOSE\nChicago Finance is closing the ledger. Dallas Operations is reconciling stock. Two employees work from home; a visitor needs only the help page.\nProve access from PC5 and PC8 to https://10.13.50.10 and https://10.13.51.10. Check show crypto ipsec sa at R3, R4 and the HQ hubs. Compare encrypted/decrypted packets before and after a request. ISP-A is preferred. Isolate its four routed ports, let OSPF converge to ISP-B and repeat. Restore all four ports.\nLT1 and LT2 may use 198.51.100.10, .11 and .12. PC9 may use .12 only. FW-HQ screens public aliases before R5 translates them. Check show access-list on FW-HQ, FW-CHI and FW-DAL. The three ASAs and per-site IPsec peers are real simulator nodes, not labels.\nSimulation only. Keys embedded in this training file are disposable. IKEv1, DH5 and SHA-1 are not a production baseline. The companion mTLS exercise tests the seven Zero Trust pillars separately.\nOSI EVIDENCE    /    TRAFFIC CONTROLS, NOT SEVEN MORE PILLARS\n1 Physical: verify idle interfaces are administratively down; remove one carrier, then both. 2 Data link: compare sticky MACs to peers; one MAC per access port, BPDU guard and explicit VLANs. 3 Network: only the hub peers may exchange ESP. 4 Transport: compare HTTPS with denied HTTP.\n5 Session: a reused connection must lose access on revocation. 6 Presentation: TLS 1.3 and authenticated report encryption; tampering fails closed. 7 Application: scope, device state, role and site must all agree. Layers 5–7 run in the separate Linux TLS lab, not on PT marker pages. Physical facility security is outside this simulation.",
   "notes": [
     {
+      "x": 17,
+      "y": 9,
+      "text": "<table width=\"1880\" cellspacing=\"2\" cellpadding=\"9\"><tr><td bgcolor=\"#162F49\" align=\"left\"><span style=\"font-size:14px;color:#78E2D1;font-weight:bold;\">NORTHSTAR    /    13</span><br><span style=\"font-size:22px;color:#FFFFFF;font-weight:bold;\">Payroll closes at 17:00</span></td><td bgcolor=\"#E4EFFB\" align=\"left\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">THE INCIDENT</span><br><span style=\"font-size:14px;color:#162F49;\">The main carrier goes dark. Can Chicago and Dallas still reach the access gateways?</span></td><td bgcolor=\"#F0F5FA\" align=\"left\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">PROVE IT    /    FAILOVER</span><br><span style=\"font-size:14px;color:#162F49;\">Isolate ISP-A. Check the new routes, ESP counters and a fresh HTTPS page.</span></td></tr></table>"
+    },
+    {
       "x": 18,
-      "y": 12,
-      "text": "<table width=\"1880\" cellspacing=\"2\" cellpadding=\"10\"><tr><td bgcolor=\"#162F49\" align=\"left\"><span style=\"font-size:14px;color:#78E2D1;font-weight:bold;\">NORTHSTAR    /    13</span><br><span style=\"font-size:22px;color:#FFFFFF;font-weight:bold;\">Payroll closes at 17:00</span></td><td bgcolor=\"#E4EFFB\" align=\"left\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">THE SHIFT</span><br><span style=\"font-size:14px;color:#162F49;\">Two branches and two home workers need their apps.  A visitor needs help, not the ledger.</span></td><td bgcolor=\"#F0F5FA\" align=\"left\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">TRY IT    /    HTTPS</span><br><span style=\"font-size:14px;color:#162F49;\">LT1: 198.51.100.10    •    PC9: .12 only    •    SRV6: try the ledger directly</span></td></tr></table>"
-    },
-    {
-      "x": 17,
       "y": 84,
-      "text": "<table width=\"493\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#135A97\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">01    /    REMOTE WORKERS   +   VISITOR     •     192.0.2.0/24</span></td></tr></table>"
+      "text": "<table width=\"534\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#135A97\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">01  /  REMOTE USERS    •    192.0.2.0/24</span></td></tr></table>"
     },
     {
-      "x": 540,
+      "x": 574,
       "y": 84,
-      "text": "<table width=\"541\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#026C67\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">02    /    DMZ     •     THREE ISOLATED SERVICES     •     HTTPS ONLY</span></td></tr></table>"
+      "text": "<table width=\"245\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#142D48\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">02  /  TWO PROVIDERS</span></td></tr></table>"
     },
     {
-      "x": 1107,
+      "x": 839,
       "y": 84,
-      "text": "<table width=\"382\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#142D48\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">03    /    PRIVATE CORE     •     13 VIRTUAL GATEWAYS</span></td></tr></table>"
+      "text": "<table width=\"494\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#026C67\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">03  /  HQ PERIMETER + DMZ    •    HTTPS ONLY</span></td></tr></table>"
     },
     {
-      "x": 1517,
+      "x": 1354,
       "y": 84,
-      "text": "<table width=\"383\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#564794\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">04    /    HEAD OFFICE     •     ROLE NETWORKS</span></td></tr></table>"
+      "text": "<table width=\"212\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#142D48\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">04  /  CORE    •    HSRP</span></td></tr></table>"
     },
     {
-      "x": 15,
-      "y": 195,
-      "text": "<table width=\"130\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">LT1   /   Finance</span><br><span style=\"font-size:12px;color:#162F49;\">192.0.2.11</span></td></tr></table>"
+      "x": 1589,
+      "y": 84,
+      "text": "<table width=\"307\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#564794\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">05  /  HEAD OFFICE + ORIGINS</span></td></tr></table>"
     },
     {
-      "x": 15,
-      "y": 358,
-      "text": "<table width=\"130\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">LT2   /   Ops</span><br><span style=\"font-size:12px;color:#162F49;\">192.0.2.75</span></td></tr></table>"
+      "x": 391,
+      "y": 128,
+      "text": "<table width=\"169\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">PC9  /  VISITOR</span><br><span style=\"font-size:12px;color:#162F49;\">Help only: .12</span></td></tr></table>"
     },
     {
-      "x": 15,
-      "y": 522,
-      "text": "<table width=\"130\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">PC9   /   Visitor</span><br><span style=\"font-size:12px;color:#162F49;\">Help page only</span></td></tr></table>"
-    },
-    {
-      "x": 229,
-      "y": 142,
-      "text": "<table width=\"265\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">REMOTE ACCESS   /   443</span><br><span style=\"font-size:12px;color:#162F49;\">Managed device + hardware key<br>Both gateways accept named workers</span></td></tr></table>"
-    },
-    {
-      "x": 180,
-      "y": 362,
-      "text": "<table width=\"111\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">ISP ACCESS</span></td></tr></table>"
-    },
-    {
-      "x": 331,
-      "y": 362,
-      "text": "<table width=\"117\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">ISP ROUTER</span></td></tr></table>"
-    },
-    {
-      "x": 476,
-      "y": 362,
-      "text": "<table width=\"139\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FCE9E3\" align=\"center\"><span style=\"font-size:13px;color:#9A3F28;font-weight:bold;\">STATIC NAT</span></td></tr></table>"
-    },
-    {
-      "x": 531,
-      "y": 187,
-      "text": "<table width=\"128\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">EDGE A   /   V50</span><br><span style=\"font-size:12px;color:#162F49;\">198.51.100.10</span></td></tr></table>"
-    },
-    {
-      "x": 856,
-      "y": 122,
-      "text": "<table width=\"105\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">EDGE B / V51</span><br><span style=\"font-size:12px;color:#162F49;\">198.51.100.11</span></td></tr></table>"
-    },
-    {
-      "x": 970,
-      "y": 187,
-      "text": "<table width=\"124\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">HELP   /   V52</span><br><span style=\"font-size:12px;color:#162F49;\">198.51.100.12</span></td></tr></table>"
-    },
-    {
-      "x": 756,
-      "y": 359,
-      "text": "<table width=\"85\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:12px;color:#026C67;font-weight:bold;\">DMZ + WAN</span></td></tr></table>"
-    },
-    {
-      "x": 1102,
-      "y": 157,
-      "text": "<table width=\"122\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">PREFERRED</span></td></tr></table>"
-    },
-    {
-      "x": 1099,
-      "y": 457,
-      "text": "<table width=\"119\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">STANDBY</span></td></tr></table>"
-    },
-    {
-      "x": 1377,
-      "y": 159,
-      "text": "<table width=\"124\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:13px;color:#564794;font-weight:bold;\">USER VLANs</span></td></tr></table>"
-    },
-    {
-      "x": 1370,
-      "y": 460,
-      "text": "<table width=\"99\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">ORIGINS</span></td></tr></table>"
-    },
-    {
-      "x": 1623,
+      "x": 20,
       "y": 198,
-      "text": "<table width=\"104\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:13px;color:#564794;font-weight:bold;\">FIN   /   10</span><br><span style=\"font-size:12px;color:#162F49;\">Ledger only</span></td></tr></table>"
+      "text": "<table width=\"143\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">LT1   +   LT2</span><br><span style=\"font-size:12px;color:#162F49;\">Finance  /  Ops</span></td></tr></table>"
     },
     {
-      "x": 1739,
-      "y": 189,
-      "text": "<table width=\"135\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:13px;color:#564794;font-weight:bold;\">OPS   /   20</span><br><span style=\"font-size:12px;color:#162F49;\">Stock only</span></td></tr></table>"
+      "x": 388,
+      "y": 180,
+      "text": "<table width=\"145\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">HARDWARE MFA</span></td></tr></table>"
     },
     {
-      "x": 1547,
-      "y": 346,
-      "text": "<table width=\"135\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:13px;color:#564794;font-weight:bold;\">IT   /   30</span><br><span style=\"font-size:12px;color:#162F49;\">Console only</span></td></tr></table>"
+      "x": 579,
+      "y": 126,
+      "text": "<table width=\"231\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">OSPF 13    /    AREA 0</span><br><span style=\"font-size:12px;color:#162F49;\">A cost 10     •     B cost 200</span></td></tr></table>"
     },
     {
-      "x": 1739,
-      "y": 346,
-      "text": "<table width=\"135\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#FCE9E3\" align=\"center\"><span style=\"font-size:13px;color:#9A3F28;font-weight:bold;\">GUEST   /   40</span><br><span style=\"font-size:12px;color:#162F49;\">No app access</span></td></tr></table>"
+      "x": 574,
+      "y": 190,
+      "text": "<table width=\"151\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#135A97\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">A  /  PREFERRED</span></td></tr></table>"
     },
     {
-      "x": 1603,
+      "x": 648,
+      "y": 518,
+      "text": "<table width=\"182\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#135A97\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">B  /  BACKUP</span></td></tr></table>"
+    },
+    {
+      "x": 842,
+      "y": 127,
+      "text": "<table width=\"187\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">FW-HQ   /   PUBLIC</span><br><span style=\"font-size:12px;color:#162F49;\">198.51.100.0/24</span></td></tr></table>"
+    },
+    {
+      "x": 932,
+      "y": 281,
+      "text": "<table width=\"113\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FCE9E3\" align=\"center\"><span style=\"font-size:13px;color:#9A3F28;font-weight:bold;\">R5  /  NAT</span></td></tr></table>"
+    },
+    {
+      "x": 1021,
+      "y": 204,
+      "text": "<table width=\"80\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">A  /  .10</span></td></tr></table>"
+    },
+    {
+      "x": 1123,
+      "y": 201,
+      "text": "<table width=\"59\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">B / .11</span></td></tr></table>"
+    },
+    {
+      "x": 1300,
+      "y": 200,
+      "text": "<table width=\"110\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">HELP  /  .12</span></td></tr></table>"
+    },
+    {
+      "x": 917,
+      "y": 311,
+      "text": "<table width=\"151\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">CHI    /    VLAN 91</span></td></tr></table>"
+    },
+    {
+      "x": 927,
+      "y": 580,
+      "text": "<table width=\"145\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">DAL    /    VLAN 92</span></td></tr></table>"
+    },
+    {
+      "x": 1123,
+      "y": 437,
+      "text": "<table width=\"115\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">DMZ + WAN</span></td></tr></table>"
+    },
+    {
+      "x": 1360,
+      "y": 246,
+      "text": "<table width=\"120\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">R1  /  ACTIVE</span></td></tr></table>"
+    },
+    {
+      "x": 1290,
+      "y": 535,
+      "text": "<table width=\"153\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">R2  /  STANDBY</span></td></tr></table>"
+    },
+    {
+      "x": 1444,
+      "y": 347,
+      "text": "<table width=\"123\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:13px;color:#564794;font-weight:bold;\">USER VLANs</span></td></tr></table>"
+    },
+    {
+      "x": 1453,
+      "y": 535,
+      "text": "<table width=\"119\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">ORIGINS</span></td></tr></table>"
+    },
+    {
+      "x": 1464,
+      "y": 127,
+      "text": "<table width=\"116\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:13px;color:#564794;font-weight:bold;\">FIN  /  10</span><br><span style=\"font-size:12px;color:#162F49;\">Ledger only</span></td></tr></table>"
+    },
+    {
+      "x": 1771,
+      "y": 195,
+      "text": "<table width=\"121\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:13px;color:#564794;font-weight:bold;\">OPS  /  20</span><br><span style=\"font-size:12px;color:#162F49;\">Stock only</span></td></tr></table>"
+    },
+    {
+      "x": 1580,
+      "y": 386,
+      "text": "<table width=\"162\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:13px;color:#564794;font-weight:bold;\">IT  /  30    •    Console</span></td></tr></table>"
+    },
+    {
+      "x": 1771,
+      "y": 325,
+      "text": "<table width=\"121\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#FCE9E3\" align=\"center\"><span style=\"font-size:13px;color:#9A3F28;font-weight:bold;\">GUEST  /  40</span><br><span style=\"font-size:12px;color:#162F49;\">No app access</span></td></tr></table>"
+    },
+    {
+      "x": 1630,
+      "y": 509,
+      "text": "<table width=\"127\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">LEDGER  /  60</span><br><span style=\"font-size:12px;color:#162F49;\">Finance</span></td></tr></table>"
+    },
+    {
+      "x": 1771,
+      "y": 561,
+      "text": "<table width=\"122\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">STOCK  /  70</span><br><span style=\"font-size:12px;color:#162F49;\">Operations</span></td></tr></table>"
+    },
+    {
+      "x": 1724,
+      "y": 616,
+      "text": "<table width=\"168\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">CONSOLE  /  80</span><br><span style=\"font-size:12px;color:#162F49;\">HQ IT only</span></td></tr></table>"
+    },
+    {
+      "x": 137,
+      "y": 279,
+      "text": "<table width=\"355\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#8C5007\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">06  /  CHICAGO    •    IPsec to HUB-CHI</span></td></tr></table>"
+    },
+    {
+      "x": 206,
+      "y": 319,
+      "text": "<table width=\"110\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">FIN  /  11</span></td></tr></table>"
+    },
+    {
+      "x": 126,
+      "y": 436,
+      "text": "<table width=\"104\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">OPS  /  21</span></td></tr></table>"
+    },
+    {
+      "x": 247,
+      "y": 436,
+      "text": "<table width=\"97\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FCE9E3\" align=\"center\"><span style=\"font-size:13px;color:#9A3F28;font-weight:bold;\">ASA</span></td></tr></table>"
+    },
+    {
+      "x": 354,
+      "y": 436,
+      "text": "<table width=\"121\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">VPN  /  R3</span></td></tr></table>"
+    },
+    {
+      "x": 136,
+      "y": 477,
+      "text": "<table width=\"350\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#8C5007\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">07  /  DALLAS    •    IPsec to HUB-DAL</span></td></tr></table>"
+    },
+    {
+      "x": 205,
       "y": 514,
-      "text": "<table width=\"129\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">LEDGER   /   60</span><br><span style=\"font-size:12px;color:#162F49;\">Restricted finance</span></td></tr></table>"
+      "text": "<table width=\"109\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">FIN  /  12</span></td></tr></table>"
     },
     {
-      "x": 1739,
-      "y": 514,
-      "text": "<table width=\"136\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">STOCK   /   70</span><br><span style=\"font-size:12px;color:#162F49;\">Internal ops</span></td></tr></table>"
+      "x": 125,
+      "y": 628,
+      "text": "<table width=\"105\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">OPS  /  22</span></td></tr></table>"
     },
     {
-      "x": 1690,
-      "y": 586,
-      "text": "<table width=\"180\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">CONSOLE   /   80</span><br><span style=\"font-size:12px;color:#162F49;\">IT at HQ only</span></td></tr></table>"
+      "x": 247,
+      "y": 628,
+      "text": "<table width=\"97\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FCE9E3\" align=\"center\"><span style=\"font-size:13px;color:#9A3F28;font-weight:bold;\">ASA</span></td></tr></table>"
     },
     {
-      "x": 173,
-      "y": 402,
-      "text": "<table width=\"312\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#8C5007\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">05    /    CHICAGO    •    CIRCUIT 91</span></td></tr></table>"
+      "x": 354,
+      "y": 628,
+      "text": "<table width=\"121\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">VPN  /  R4</span></td></tr></table>"
     },
     {
-      "x": 638,
-      "y": 402,
-      "text": "<table width=\"223\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#8C5007\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">06    /    DALLAS    •    CIRCUIT 92</span></td></tr></table>"
+      "x": 577,
+      "y": 566,
+      "text": "<table width=\"312\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#026C67\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">BRANCH POLICY    /    TCP 443</span></td></tr><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#162F49;font-weight:bold;\">10.13.50.10   +   10.13.51.10</span><br><span style=\"font-size:12px;color:#162F49;\">No direct origin or interoffice access.</span></td></tr></table>"
     },
     {
-      "x": 154,
-      "y": 631,
-      "text": "<table width=\"148\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">FINANCE   /   11</span></td></tr></table>"
-    },
-    {
-      "x": 347,
-      "y": 631,
-      "text": "<table width=\"148\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">OPS   /   21</span></td></tr></table>"
-    },
-    {
-      "x": 570,
-      "y": 631,
-      "text": "<table width=\"148\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">FINANCE   /   12</span></td></tr></table>"
-    },
-    {
-      "x": 763,
-      "y": 631,
-      "text": "<table width=\"148\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">OPS   /   22</span></td></tr></table>"
-    },
-    {
-      "x": 1059,
-      "y": 505,
-      "text": "<table width=\"442\" cellspacing=\"2\" cellpadding=\"6\"><tr><td bgcolor=\"#162F49\" colspan=\"3\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">POLICY    /    ONE RESOURCE PER ROLE</span></td></tr><tr><td bgcolor=\"#EFEAFF\" align=\"left\"><span style=\"font-size:13px;color:#564794;font-weight:bold;\">Finance</span></td><td bgcolor=\"#DEF5EC\" align=\"left\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">ledger:read</span></td><td bgcolor=\"#F0F5FA\" align=\"left\"><span style=\"font-size:13px;color:#162F49;\">HQ, branch, remote</span></td></tr><tr><td bgcolor=\"#EFEAFF\" align=\"left\"><span style=\"font-size:13px;color:#564794;font-weight:bold;\">Operations</span></td><td bgcolor=\"#DEF5EC\" align=\"left\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">stock:read</span></td><td bgcolor=\"#F0F5FA\" align=\"left\"><span style=\"font-size:13px;color:#162F49;\">HQ, branch, remote</span></td></tr><tr><td bgcolor=\"#EFEAFF\" align=\"left\"><span style=\"font-size:13px;color:#564794;font-weight:bold;\">IT admin</span></td><td bgcolor=\"#DEF5EC\" align=\"left\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">console:read</span></td><td bgcolor=\"#F0F5FA\" align=\"left\"><span style=\"font-size:13px;color:#162F49;\">HQ only</span></td></tr></table>"
+      "x": 1096,
+      "y": 582,
+      "text": "<table width=\"459\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#162F49\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">NETWORK ACCESS IS NOT APP AUTHORIZATION</span></td></tr><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#162F49;\">The separate mTLS service checks device, identity, site and role<br>before releasing a report through either access gateway.</span></td></tr></table>"
     },
     {
       "x": 17,
-      "y": 675,
-      "text": "<table width=\"1880\" cellspacing=\"0\" cellpadding=\"7\"><tr><td bgcolor=\"#142D48\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">ZERO TRUST     /     01  User     •     02  Device     •     03  Applications &amp; workloads     •     04  Data     •     05  Network &amp; environment     •     06  Automation &amp; orchestration     •     07  Visibility &amp; analytics</span></td></tr></table>"
+      "y": 674,
+      "text": "<table width=\"1880\" cellspacing=\"0\" cellpadding=\"4\"><tr><td bgcolor=\"#026C67\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">OSI    /    PACKET TRACER      1   Unused ports shut     •     2   MAC binding + VLANs     •     3   IPsec + routes     •     4   TCP 443 only            /            TLS LAB      5   Session rechecks     •     6   TLS 1.3 + sealed data     •     7   Role + scope</span></td></tr><tr><td bgcolor=\"#142D48\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">ZERO TRUST PILLARS    /    01  User     •     02  Device     •     03  Applications &amp; workloads     •     04  Data     •     05  Network &amp; environment     •     06  Automation &amp; orchestration     •     07  Visibility &amp; analytics</span></td></tr></table>"
     }
   ]
 }

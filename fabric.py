@@ -2,7 +2,9 @@
 
 from ipaddress import IPv4Network
 
-G0, G1, G2 = (f"GigabitEthernet0/{i}" for i in range(3))
+from wan import G, ISR, SITES, cable, ingress, route, transport
+
+G0, G1, G2 = G
 CORE = ("R1", "R2")
 
 
@@ -19,7 +21,7 @@ def segments(intent, prefixes):
         zones[name] = dict(id=vid, label=label, cidr=str(net), gateway=str(net[1]),
                            host=str(net[offset]), device=name, kind=kind, site=site,
                            switch=f"SW{side}", port=f"FastEthernet0/{port}",
-                           peer=G0 if kind == "handoff" else "FastEthernet0")
+                           peer=ISR[0] if kind == "handoff" else "FastEthernet0")
 
     for i, grant in enumerate(grants):
         add(hq[i], f"PC{i+1}", grant["role"], 1, i+1, "client")
@@ -33,11 +35,12 @@ def segments(intent, prefixes):
         zones[server]["published"] = str(public[10 + i])
     for i, branch in enumerate(intent["branches"]):
         site = branch["site"]
-        add(branch["handoff"], f"R{i+3}", f"to-{site}", 3, 21+i, "handoff", site)
+        add(branch["handoff"], "HUB-" + SITES[i][1], f"to-{site}", 3, 21+i, "handoff", site)
         for j, vid in enumerate(branch["vlans"]):
             label = f"{site}-{grants[j]['role']}"
             add(vid, f"PC{5+i*2+j}", label, i+4, j+1, "client", site)
     add(external["handoff"], "R5", "perimeter", 3, 23, "handoff", "remote")
+    zones["R5"]["peer"] = G0
     for i, name in enumerate(("LT1", "LT2", "PC9")):
         add(external["vlans"][i], name, ("remote-fin", "remote-ops", "visitor")[i], 6, i+1,
             "visitor" if i == 2 else "worker", "remote")
@@ -78,15 +81,27 @@ def switch_commands(used, trunks):
             port = f"FastEthernet0/{left+1}"
             lines.extend([f"interface range {port} - {right-1}" if right-left > 2 else f"interface {port}",
                           "shutdown", "exit"])
-    if trunks == 1:
-        lines.extend([f"interface {G2}", "shutdown", "exit"])
+    for port in (G1, G2)[trunks:]:
+        lines.extend([f"interface {port}", "shutdown", "exit"])
     return lines + ["line vty 0 15", "transport input none", "exit"]
 
 
-def ingress(lines, port, number, permits):
-    lines.extend(f"access-list {number} permit {rule}" for rule in permits)
-    lines.extend([f"access-list {number} deny ip any any", f"interface {port}",
-                  f"ip access-group {number} in", "exit"])
+def port_lockdown(nodes, links, access):
+    """Run after cabling: PT can re-enable spare router interfaces during live deployment."""
+    used = {(link["device_" + side], link["port_" + side]) for link in links for side in "ab"}
+    batches = {}
+    for name, node in nodes.items():
+        lines = []
+        for port in {"2911": G, "ISR4331": ISR}.get(node["model"], ()):
+            if (name, port) not in used:
+                lines.extend([f"interface {port}", "shutdown", "exit"])
+        if node["model"] == "2960-24TT":
+            for entry in access:
+                if entry["switch"] == name:
+                    lines.extend([f"interface {entry['port']}", "switchport port-security mac-address sticky", "exit"])
+        if lines:
+            batches[name] = ["enable", "configure terminal", *lines, "end", "write memory"]
+    return batches
 
 
 def https(src, dest):
@@ -110,17 +125,25 @@ def fabric(intent, prefixes):
     edges = [zones["SRV1"], zones["SRV2"]]
     dmz = edges + [zones["SRV6"]]
     clients = [z for z in zones.values() if z["kind"] == "client"]
-    branches = {r: [c for c in clients if c["site"] == zones[r]["site"]] for r in ("R3", "R4")}
-    isp = IPv4Network(intent["external"]["isp_cidr"])
     public = IPv4Network(prefixes["published"])
-    routers = {f"R{i}": {} for i in range(1, 7)}
-    commands = {name: [] for name in routers}
-    trunks, subs, uplinks, routes = [], [], [], []
-
-    def route(router, destination, via):
-        net = IPv4Network(destination)
-        routes.append(dict(router=router, destination=str(net.network_address), mask=str(net.netmask),
-                           next_hop=via, admin_distance=1))
+    wan = transport(intent, prefixes, zones)
+    nodes = wan["nodes"]
+    commands, routes, links, access = wan["cli"], wan["routes"], wan["links"], wan["access"]
+    for name in CORE:
+        nodes[name] = dict(model="2911", interfaces={})
+        commands[name] = []
+    trunks, subs = [], []
+    for z in zones.values():
+        links.append(cable(z["switch"], z["port"], z["device"], z["peer"]))
+        access.append(dict(switch=z["switch"], port=z["port"], vlan_id=z["id"]))
+        if z["kind"] == "handoff":
+            people = outside if z["site"] == "remote" else [c for c in clients if c["site"] == z["site"]]
+            for r in CORE:
+                routes.extend(route(r, c["cidr"], z["host"]) for c in people)
+        else:
+            model = "Server-PT" if z["device"].startswith("SRV") else "Laptop-PT" if z["kind"] == "worker" else "PC-PT"
+            nodes[z["device"]] = dict(model=model, interfaces={"FastEthernet0": z["host"] + "/" + z["cidr"].split("/")[1]},
+                                      gateway=z["gateway"], vlan=z["id"])
 
     def permits(zone):
         host = zone["host"]
@@ -145,33 +168,35 @@ def fabric(intent, prefixes):
                     yield response(host, client["host"])
             case "handoff":
                 # Repeat branch filtering on the core. A remote visitor gets only the help page.
-                for client in branches.get(zone["device"], outside):
-                    targets = dmz if client in outside else edges
-                    for target in targets:
+                people = outside if zone["site"] == "remote" else [c for c in clients if c["site"] == zone["site"]]
+                for client in people:
+                    for target in (dmz if zone["site"] == "remote" else edges):
                         if client["kind"] != "visitor" or target["kind"] == "portal":
                             yield https(client["host"], target["host"])
             case "worker" | "visitor":
-                # The simulated ISP only routes the publication prefix; R5 screens individual services.
+                # The simulated ISP only routes the publication prefix; FW-HQ screens individual services.
                 yield f"tcp host {host} {public.network_address} {public.hostmask}"
 
     for side, (parents, port) in enumerate(((CORE, G0), (CORE, G1), (CORE, G2),
-                                               (("R3",), G1), (("R4",), G1), (("R6",), G1)), 1):
+                                           ((), None), ((), None), (("R6",), G1)), 1):
         switch = f"SW{side}"
+        nodes[switch] = dict(model="2960-24TT", interfaces={})
         local = [z for z in zones.values() if z["switch"] == switch]
         allowed = [z["id"] for z in local]
-        commands[switch] = switch_commands({int(z["port"].split("/")[-1]) for z in local}, len(parents))
+        used = {int(a["port"].split("/")[-1]) for a in access if a["switch"] == switch}
+        commands[switch] = switch_commands(used, len(parents))
         for index, router in enumerate(parents, 1):
             switchport = f"GigabitEthernet0/{index}"
             trunks.append(dict(switch=switch, port=switchport, allowed_vlans=allowed,
                                native_vlan=1, encapsulation="dot1q"))
-            uplinks.append(dict(device_a=router, port_a=port, device_b=switch, port_b=switchport, cable="straight"))
+            links.append(cable(router, port, switch, switchport))
             for z in local:
                 net = IPv4Network(z["cidr"])
                 vid = z["id"]
                 subif = f"{port}.{vid}"
                 ip = net[index+1] if router in CORE else net[1]
                 addr = f"{ip}/{net.prefixlen}"
-                routers[router][subif] = addr
+                nodes[router]["interfaces"][subif] = addr
                 subs.append(dict(router=router, parent_port=port, vlan_id=vid, ip_cidr=addr, encapsulation="dot1Q"))
                 rules = list(permits(z))
                 if router in CORE:
@@ -183,38 +208,10 @@ def fabric(intent, prefixes):
                                              f"standby {vid} preempt", "exit"])
                 ingress(commands[router], subif, 100+vid, rules)
 
-    for router in ("R3", "R4", "R5"):
-        link = zones[router]
-        routers[router][G0] = f"{link['host']}/29"
-        people = branches.get(router, outside)
-        targets = dmz if router == "R5" else edges
-        for target in targets:
-            route(router, target["host"], link["gateway"])
-        transit = IPv4Network(link["cidr"])
-        returning = [response(t["host"], c["host"]) for t in targets for c in people
-                     if c["kind"] != "visitor" or t["kind"] == "portal"]
-        for i in (2, 3):
-            returning.extend([peer_control(transit[i], link["host"]),
-                              f"udp host {transit[i]} host 224.0.0.2 eq 1985"])
-        ingress(commands[router], G0, 101, returning)
-        for core in CORE:
-            for client in people:
-                route(core, client["cidr"], link["host"])
-
-    routers["R5"][G1] = f"{isp[1]}/30"
-    routers["R6"][G0] = f"{isp[2]}/30"
-    route("R5", intent["external"]["workers_cidr"], str(isp[2]))
-    route("R6", str(public), str(isp[1]))
-    commands["R5"].extend([f"interface {G0}", "ip nat inside", "exit", f"interface {G1}", "ip nat outside", "exit"])
-    commands["R5"].extend(f"ip nat inside source static {z['host']} {z['published']}" for z in dmz)
-    published = [(c["host"], t["published"]) for c in outside for t in dmz
-                 if c["kind"] != "visitor" or t["kind"] == "portal"]
-    ingress(commands["R5"], G1, 199, [https(c, t) for c, t in published] + [peer_control(isp[2], isp[1])])
-    ingress(commands["R6"], G0, 101, [response(t, c) for c, t in published] + [peer_control(isp[1], isp[2])])
-    for router in routers:
-        if router not in CORE:
-            commands[router].extend([f"interface {G2}", "shutdown", "exit"])
-        commands[router].extend(["line vty 0 4", "transport input none", "exit"])
-
-    return dict(routers=routers, switches=[f"SW{i}" for i in range(1, 7)], zones=list(zones.values()),
-                uplinks=uplinks, commands=commands, trunks=trunks, subs=subs, routes=routes)
+    for name, lines in commands.items():
+        if nodes[name]["model"] != "2960-24TT":
+            last = 15 if nodes[name]["model"] == "3560-24PS" else 4
+            lines.extend([f"line vty 0 {last}", "transport input none", "exit"])
+    wan["provisioning"]["lockdown"] = port_lockdown(nodes, links, access)
+    return dict(nodes=nodes, zones=list(zones.values()), links=links, access=access, commands=commands,
+                trunks=trunks, subs=subs, routes=routes, provisioning=wan["provisioning"])

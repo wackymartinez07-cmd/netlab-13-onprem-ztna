@@ -2,18 +2,24 @@
 
 import argparse
 import json
+import os
 import re
 import subprocess
 from ipaddress import IPv4Address, IPv4Interface, IPv4Network
 from itertools import combinations
 from pathlib import Path
 
-from fabric import G0, G1, fabric, policies
+from fabric import fabric, policies
+from firewalls import commission
+from wan import CARRIERS
 
 BUILD = Path("build")
 PLAN = BUILD / "plan.json"
 PORTS = {
     "2911": r"GigabitEthernet0/[0-2]",
+    "ISR4331": r"GigabitEthernet0/0/[0-2]",
+    "5506-X": r"GigabitEthernet1/[1-8]",
+    "3560-24PS": r"(?:FastEthernet0/(?:[1-9]|1[0-9]|2[0-4])|GigabitEthernet0/[12])",
     "2960-24TT": r"(?:FastEthernet0/(?:[1-9]|1[0-9]|2[0-4])|GigabitEthernet0/[12])",
     "PC-PT": "FastEthernet0",
     "Laptop-PT": "FastEthernet0",
@@ -42,9 +48,13 @@ def check_intent(intent):
             len(set(ids)) == len(ids), "lan_ids: use distinct VLANs in the range 2-99")
     require(IPv4Network(external["workers_cidr"]) == IPv4Network("192.0.2.0/24") and
             IPv4Network(external["published_cidr"]) == IPv4Network("198.51.100.0/24") and
-            IPv4Network(external["isp_cidr"]).prefixlen == 30 and
-            IPv4Network(external["isp_cidr"]).subnet_of(IPv4Network("203.0.113.0/24")),
+            IPv4Network(external["isp_cidr"]) == IPv4Network("203.0.113.0/24"),
             "external: use only the reserved client, publication and transit ranges")
+    carriers = intent["providers"]
+    require(tuple(p["name"] for p in carriers) == CARRIERS and
+            all(type(p["cost"]) is int for p in carriers) and
+            1 <= carriers[0]["cost"] < carriers[1]["cost"] <= 65535,
+            "providers: two distinct paths, ISP-A must have lower OSPF cost")
     priority = intent["priorities"]
     require(set(priority) == {"R1", "R2"} and all(type(n) is int for n in priority.values())
             and 1 <= priority["R2"] < priority["R1"] <= 255, "priorities: R1 must be preferred")
@@ -91,10 +101,13 @@ def prefixes_for(intent):
     sizes = {str(v): size for key, size in (("lan_ids", 24), ("handoffs", 29), ("external_vlans", 26))
              for v in allocation[key]}
     lans = {v: IPv4Network(c) for v, c in prefixes["lan"].items()}
-    require({v: n.prefixlen for v, n in lans.items()} == sizes and
-            prefixes["wan"] == [allocation["isp_cidr"]] and
+    wan = {k: IPv4Network(c) for k, c in prefixes["wan"].items()}
+    require({v: n.prefixlen for v, n in lans.items()} == sizes and len(wan) == 16 and
             prefixes["published"] == allocation["published_cidr"], "prefix inventory or segment size")
-    nets = [*lans.values(), IPv4Network(prefixes["wan"][0]), IPv4Network(prefixes["published"])]
+    for name, net in wan.items():
+        pool = allocation["site_cidr" if name.endswith("_inside") else "isp_cidr"]
+        require(net.prefixlen == 30 and net.subnet_of(IPv4Network(pool)), f"wan: invalid circuit {name}")
+    nets = [*lans.values(), *wan.values(), IPv4Network(prefixes["published"])]
     for a, b in combinations(nets, 2):
         require(not a.overlaps(b), f"overlapping segments: {a} and {b}")
     return prefixes
@@ -123,7 +136,7 @@ def validate_plan(plan, prefixes, intent):
             peers[end] = peer
     require({name for name, _ in peers} == set(devices), "links: unconnected device")
 
-    networks = {IPv4Network(c) for c in [*prefixes["lan"].values(), *prefixes["wan"]]}
+    networks = {IPv4Network(c) for c in [*prefixes["lan"].values(), *prefixes["wan"].values()]}
     addresses = {}
     assigned = {}
     gateways = set()
@@ -139,12 +152,12 @@ def validate_plan(plan, prefixes, intent):
                     f"{name}.interfaces: bad network or host {addr}")
             addresses[addr.ip] = name
             assigned[name, port] = addr
-            if d["model"] == "2911":
+            if d["model"] in ("2911", "ISR4331", "3560-24PS", "5506-X"):
                 gateways.add(addr.ip)
     require({a.network for a in assigned.values()} == networks, "interfaces: missing segment")
 
     for name, lines in plan["extra_cli"].items():
-        require(name in devices and devices[name]["model"] in ("2911", "2960-24TT"),
+        require(name in devices and devices[name]["model"] in ("2911", "ISR4331", "3560-24PS", "2960-24TT"),
                 f"extra_cli: unknown target {name}")
         require(isinstance(lines, list) and lines, f"{name}.extra_cli: empty")
         for line in lines:
@@ -152,20 +165,16 @@ def validate_plan(plan, prefixes, intent):
                     f"{name}.extra_cli: expected one IOS command per item")
     expected = fabric(intent, prefixes)
     zones = expected["zones"]
-    require(set(devices) == set(expected["routers"]) | set(expected["switches"]) |
-            {z["device"] for z in zones}, "inventory: unexpected devices")
-    require(plan["extra_cli"] == expected["commands"], "policy: ACL, HSRP, NAT or hardening drift")
+    require(devices.keys() == expected["nodes"].keys(), "inventory: unexpected devices")
+    require(plan["extra_cli"] == expected["commands"], "policy: ACL, IPsec, OSPF, HSRP, NAT or hardening drift")
     require(plan["vlans"] == [dict(vlan_id=z["id"], name=z["label"], subnet=z["cidr"]) for z in zones],
             "vlans: inconsistent segmentation")
-    require(len(plan["access_ports"]) == len(zones), "access ports: unexpected number")
+    require(len(plan["access_ports"]) == len(expected["access"]), "access ports: unexpected number")
     require(plan["trunks"] == expected["trunks"], "trunks: unexpected network or attachment")
     require(plan["subinterfaces"] == expected["subs"], "subinterfaces: wrong VLAN, address or router")
-    for r, ports in expected["routers"].items():
-        require(devices[r]["model"] == "2911" and devices[r]["interfaces"] == ports,
-                f"{r}.interfaces: invalid assignment")
-    for name in expected["switches"]:
-        require(devices[name]["model"] == "2960-24TT" and not devices[name]["interfaces"],
-                f"{name}.interfaces: invalid switch")
+    for name, node in expected["nodes"].items():
+        require(devices[name]["model"] == node["model"] and devices[name]["interfaces"] == node["interfaces"],
+                f"{name}.interfaces: invalid assignment")
     for z in zones:
         name = z["device"]
         d = devices[name]
@@ -186,11 +195,8 @@ def validate_plan(plan, prefixes, intent):
         require(d["model"] == model and d["vlan"] == z["id"] and d["gateway"] == z["gateway"] and
                 str(host.ip) == z["host"] and str(host.network) == z["cidr"],
                 f"{name}.vlan: wrong address, model or VIP")
-    require(len(plan["links"]) == len(zones) + len(expected["uplinks"]) + 1 and
-            all(link in plan["links"] for link in expected["uplinks"]) and
-            peers.get(("R5", G1)) == ("R6", G0) and
-            all(l["cable"] == ("cross" if {l["device_a"], l["device_b"]} == {"R5", "R6"} else "straight")
-                for l in plan["links"]), "links: incorrect WAN or trunk")
+    require(plan["access_ports"] == expected["access"], "access ports: incorrect firewall attachment")
+    require(plan["links"] == expected["links"], "links: incorrect WAN or trunk")
     for route in plan["static_routes"]:
         router = route["router"]
         hop = IPv4Address(route["next_hop"])
@@ -206,15 +212,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("build")
+    commands.add_parser("commission", help="create fresh PT-only appliance commands for one clean deployment")
     commands.add_parser("check").add_argument("plan", type=Path)
     args = parser.parse_args()
     building = args.command == "build"
     try:
         intent = json.loads(Path("intent.json").read_text())
         prefixes = prefixes_for(intent)
-        path = PLAN if building else args.plan
+        path = args.plan if args.command == "check" else PLAN
         values = fabric(intent, prefixes)
+        provisioning = values.pop("provisioning")
         policy = policies(intent, {z["device"]: z for z in values["zones"]})
+        policy["provisioning"] = provisioning
         if building:
             BUILD.mkdir(exist_ok=True)
             (BUILD / "vars.json").write_text(json.dumps(values, indent=2))
@@ -230,9 +239,14 @@ def main():
             if building:
                 target.write_text(json.dumps(data, indent=2) + "\n")
             require(json.loads(target.read_text()) == data, f"{name}: policy drift")
+        if args.command == "commission":
+            secret = BUILD / "commission.json"
+            with os.fdopen(os.open(secret, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as output:
+                json.dump(commission(provisioning), output)
+            print(f"One deployment only: {secret}. Delete it after use. Never commit or log it.")
     except (ValueError, TypeError, KeyError, OSError, subprocess.CalledProcessError) as exc:
         if building:
-            for name in (PLAN, BUILD / "edge-a.json", BUILD / "edge-b.json", BUILD / "portal.json",
+            for name in (PLAN, BUILD / "provisioning.json", BUILD / "edge-a.json", BUILD / "edge-b.json", BUILD / "portal.json",
                          *BUILD.glob("origin-*.json")):
                 name.unlink(missing_ok=True)
         parser.error(str(exc))

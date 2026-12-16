@@ -180,7 +180,6 @@ func newOrigin(dir string, writer io.Writer) (*http.Server, error) {
 	})
 	srv := protectedServer(v.policy.Listen, serve, cert, clients)
 	srv.SetKeepAlivesEnabled(false)
-	srv.TLSConfig.SessionTicketsDisabled = true
 	srv.TLSConfig.VerifyConnection = func(state tls.ConnectionState) error {
 		if len(state.VerifiedChains) == 0 {
 			return errors.New("unverified client")

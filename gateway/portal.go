@@ -77,7 +77,6 @@ func newPortal(dir string, writer io.Writer) (*http.Server, error) {
 	})
 	srv := protectedServer(policy.Listen, handler, cert, nil)
 	srv.TLSConfig.ClientAuth = tls.NoClientCert
-	srv.TLSConfig.SessionTicketsDisabled = true
 	srv.SetKeepAlivesEnabled(false)
 	return srv, nil
 }

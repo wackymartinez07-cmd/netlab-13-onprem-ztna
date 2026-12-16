@@ -5,7 +5,8 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-from fabric import policies, segments
+from fabric import fabric, policies, segments
+from firewalls import commission
 from lab import PLAN, check_intent, prefixes_for, validate_plan
 
 
@@ -64,11 +65,11 @@ class PlanTests(unittest.TestCase):
         self.reject("trunks")
 
     def test_guest_on_trusted_port(self):
-        self.plan["access_ports"][3]["vlan_id"] = 10
+        next(p for p in self.plan["access_ports"] if p["switch"] == "SW1" and p["vlan_id"] == 40)["vlan_id"] = 10
         self.reject("PC4.vlan")
 
     def test_gateway_must_be_virtual(self):
-        self.hosts[0]["gateway"] = "10.13.10.2"
+        next(d for d in self.hosts if d["name"] == "PC1")["gateway"] = "10.13.10.2"
         self.reject("PC1.vlan")
 
     def test_duplicate_or_unsafe_role(self):
@@ -132,8 +133,73 @@ class PlanTests(unittest.TestCase):
         self.reject("static_routes")
 
     def test_isp_next_hop_must_be_reachable(self):
-        self.plan["static_routes"][-1]["next_hop"] = "10.13.50.1"
-        self.reject("R6.next_hop")
+        next(r for r in self.plan["static_routes"] if r["router"] == "R5")["next_hop"] = "10.13.50.1"
+        self.reject("R5.next_hop")
+
+    def test_equal_path_cost_is_not_primary_backup(self):
+        change = deepcopy(self.intent)
+        change["providers"][1]["cost"] = change["providers"][0]["cost"]
+        with self.assertRaisesRegex(ValueError, "providers"):
+            check_intent(change)
+
+    def test_branch_crypto_cannot_be_unbound(self):
+        self.plan["extra_cli"]["R4"].remove("crypto map NORTHSTAR")
+        self.reject("policy")
+
+    def test_provider_cannot_forward_cleartext_branch_payloads(self):
+        for name in ("ISP-A", "ISP-B"):
+            rules = [line for line in self.plan["extra_cli"][name] if " permit " in line]
+            self.assertFalse(any("permit ip " in line or "10.13." in line for line in rules))
+            for port, src, dst in ((151, 18, 6), (152, 22, 10)):
+                expected = f"access-list {port} permit esp host 203.0.113.{src} host 203.0.113.{dst}"
+                self.assertIn(expected, rules)
+                self.assertIn(f"access-list 150 permit esp host 203.0.113.{dst} host 203.0.113.{src}", rules)
+
+    def test_firewall_gateways_cannot_be_bridged(self):
+        next(p for p in self.plan["access_ports"] if p["switch"] == "SW4" and p["port"] == "FastEthernet0/24")["vlan_id"] = 11
+        self.reject("firewall attachment")
+
+    def test_lockdown_does_not_close_a_live_router_port(self):
+        spec = fabric(self.intent, self.prefixes)["provisioning"]
+        locks = spec["lockdown"]
+        used = {(l["device_" + end], l["port_" + end]) for l in self.plan["links"] for end in "ab"}
+        closed = {(name, lines[i-1].split()[1]) for name, lines in locks.items()
+                  for i, command in enumerate(lines) if command == "shutdown"}
+        self.assertFalse(used.intersection(closed))
+        self.assertEqual(closed, {("R5", "GigabitEthernet0/2"),
+                                  *((name, "GigabitEthernet0/0/2") for name in ("R3", "R4", "HUB-CHI", "HUB-DAL"))})
+        pinned = {(name, lines[i-1].split()[1]) for name, lines in locks.items()
+                  for i, command in enumerate(lines) if command == "switchport port-security mac-address sticky"}
+        self.assertEqual(pinned, {(a["switch"], a["port"]) for a in self.plan["access_ports"]})
+
+    def test_commission_is_pairwise_and_fresh(self):
+        spec = fabric(self.intent, self.prefixes)["provisioning"]
+        first, second = (commission(spec)["isr"] for _ in range(2))
+        def keys(batch):
+            return {name: next(c.split()[3] for c in lines if c.startswith("crypto isakmp key "))
+                    for name, lines in batch.items()}
+        a, b = keys(first), keys(second)
+        self.assertTrue(a["R3"] == a["HUB-CHI"] != a["R4"] == a["HUB-DAL"])
+        self.assertTrue(set(a.values()).isdisjoint(b.values()))
+        self.assertFalse(any("crypto isakmp key" in c for lines in self.plan["extra_cli"].values() for c in lines))
+
+    def test_vpn_selectors_are_mirrored_and_exclude_origins(self):
+        def pairs(name):
+            return {(line.split()[5], line.split()[7]) for line in self.plan["extra_cli"][name]
+                    if line.startswith("access-list 160 permit ip host ")}
+        for branch, hub, clients in (("R3", "HUB-CHI", (11, 21)), ("R4", "HUB-DAL", (12, 22))):
+            approved = {(f"10.13.{vlan}.11", f"10.13.{edge}.10") for vlan in clients for edge in (50, 51)}
+            self.assertEqual(pairs(branch), approved)
+            self.assertEqual(pairs(hub), {(b, a) for a, b in approved})
+
+    def test_public_firewall_filters_before_nat_and_does_not_resolve_the_virtual_gateway(self):
+        rules = fabric(self.intent, self.prefixes)["provisioning"]["firewalls"]["FW-HQ"]
+        visitor = [line for line in rules if line.startswith("access-list PUBLIC extended permit tcp host 192.0.2.139 ")]
+        self.assertEqual(visitor, ["access-list PUBLIC extended permit tcp host 192.0.2.139 host 198.51.100.12 eq 443"])
+        self.assertFalse(any(line.startswith("route core ") and line.endswith(" 10.13.93.1") for line in rules))
+        published = {r["destination"] for r in self.plan["static_routes"]
+                     if r["router"] == "R5" and r["next_hop"] == "10.13.93.1"}
+        self.assertEqual(published, {"10.13.50.10", "10.13.51.10", "10.13.52.10"})
 
     def test_nat_cannot_publish_origin(self):
         lines = self.plan["extra_cli"]["R5"]

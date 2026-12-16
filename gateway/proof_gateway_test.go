@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/http/httptrace"
 	"os"
 	"path/filepath"
 	"strings"
@@ -195,6 +196,59 @@ func TestProofTokenClaimsAndRequestShape(t *testing.T) {
 		})
 	}
 	h.allow(t, 0)
+}
+
+func TestSameConnectionReauthorization(t *testing.T) {
+	h := proofNewHarness(t, proofOptions{})
+	client := proofHTTPClient(proofSource(0), &h.device.pair, h.gatewayCA.pool(), tls.VersionTLS13, 0, "")
+	defer client.CloseIdleConnections()
+	transport := client.Transport.(*http.Transport)
+	transport.DisableKeepAlives = false
+	transport.TLSClientConfig.ClientSessionCache = tls.NewLRUClientSessionCache(2)
+	token := h.token(t, 0)
+	before := h.counts()
+	var statuses []int
+	var reused []bool
+	read := func(credential string, want int, sameConnection bool) {
+		t.Helper()
+		req, err := http.NewRequest(http.MethodGet, "https://"+h.addr+"/ledger", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if credential != "" {
+			req.Header.Set("Authorization", "Bearer "+credential)
+		}
+		var reuse bool
+		trace := &httptrace.ClientTrace{GotConn: func(info httptrace.GotConnInfo) { reuse = info.Reused }}
+		resp, err := client.Do(req.WithContext(httptrace.WithClientTrace(req.Context(), trace)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if err != nil || resp.StatusCode != want || reuse != sameConnection || resp.TLS.DidResume {
+			t.Fatalf("status=%d reused=%t resumed=%t read=%v", resp.StatusCode, reuse, resp.TLS.DidResume, err)
+		}
+		if want == http.StatusOK {
+			before[0]++
+		}
+		if (string(body) == h.origins[0].marker) != (want == http.StatusOK) || h.counts() != before {
+			t.Fatal("authorization mismatch on a persistent connection")
+		}
+		statuses = append(statuses, resp.StatusCode)
+		reused = append(reused, reuse)
+	}
+	read(token, http.StatusOK, false)
+	read("", http.StatusUnauthorized, true)
+	revoked := h.snapshot
+	revoked.Revoked = []string{proofJTI}
+	h.writeSnapshot(t, revoked)
+	read(token, http.StatusForbidden, true)
+	h.writeSnapshot(t, h.snapshot)
+	read(token, http.StatusOK, true)
+	client.CloseIdleConnections()
+	read(token, http.StatusOK, false)
+	t.Log("session-evidence", string(proofJSON(t, map[string]any{"statuses": statuses, "reused": reused})))
 }
 
 func TestProofLiveDeviceRegistry(t *testing.T) {

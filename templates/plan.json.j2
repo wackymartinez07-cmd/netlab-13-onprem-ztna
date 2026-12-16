@@ -1,58 +1,40 @@
 {% set layout = {
- 'LT1':[75,147], 'LT2':[75,310], 'PC9':[75,474], 'SW6':[236,310], 'R6':[392,310], 'R5':[550,310],
- 'SRV1':[620,132], 'SRV2':[820,132], 'SRV6':[1020,132], 'SW3':[820,310],
- 'R3':[512,458], 'SW4':[327,458], 'PC5':[230,582], 'PC6':[424,582],
- 'R4':[924,458], 'SW5':[742,458], 'PC7':[646,582], 'PC8':[838,582],
- 'R1':[1159,226], 'R2':[1159,409], 'SW1':[1443,226], 'SW2':[1443,409],
- 'PC1':[1610,139], 'PC2':[1805,139], 'PC3':[1610,297], 'PC4':[1805,297],
- 'SRV3':[1610,462], 'SRV4':[1805,462], 'SRV5':[1610,587]
+ 'LT1':[60,135], 'LT2':[205,135], 'PC9':[350,135], 'SW6':[255,226], 'R6':[520,226],
+ 'PC5':[58,320], 'PC6':[58,432], 'SW4':[176,376], 'FW-CHI':[285,376], 'R3':[405,376], 'CE-CHI':[525,376],
+ 'PC7':[58,516], 'PC8':[58,626], 'SW5':[176,570], 'FW-DAL':[285,570], 'R4':[405,570], 'CE-DAL':[525,570],
+ 'ISP-A':[697,302], 'ISP-B':[744,458], 'CE-HQ':[867,376],
+ 'FW-HQ':[815,220], 'R5':[1000,220], 'HUB-CHI':[1000,376], 'HUB-DAL':[1000,528],
+ 'SRV1':[1080,138], 'SRV2':[1195,138], 'SRV6':[1310,138], 'SW3':[1184,376],
+ 'R1':[1340,290], 'R2':[1340,477], 'SW1':[1510,290], 'SW2':[1510,477],
+ 'PC1':[1659,143], 'PC2':[1830,143], 'PC3':[1659,330], 'PC4':[1830,265],
+ 'SRV3':[1659,447], 'SRV4':[1830,501], 'SRV5':[1659,602]
+} %}
+{% set kinds = {
+ '2911':['router','edge_router'], 'ISR4331':['router','edge_router'], '5506-X':['firewall','edge_router'],
+ '3560-24PS':['switch','distribution_switch'], '2960-24TT':['switch','access_switch'],
+ 'Server-PT':['server','server_host'], 'Laptop-PT':['laptop','end_host'], 'PC-PT':['pc','end_host']
 } %}
 {
-  "name": "Northstar / branch and remote access",
+  "name": "Northstar / dual-provider IPsec and screened remote access",
   "devices": [
-{% for name, ports in routers.items() %}
+{% for name, xy in layout.items() %}
+{% set node = nodes[name] %}
+{% set category, role = kinds[node.model] %}
     {
-      "name": "{{ name }}", "model": "2911", "category": "router", "role": "{{ 'core_router' if name in ['R1','R2'] else 'edge_router' }}",
-      "x": {{ layout[name][0] }}, "y": {{ layout[name][1] }}, "interfaces": {{ ports | to_json }},
-      "gateway": "", "interfaces_v6": {}, "gateway_v6": "", "vlan": 0, "wireless": false, "ap": ""
-    },
-{% endfor %}
-{% for name in switches %}
-    {
-      "name": "{{ name }}", "model": "2960-24TT", "category": "switch", "role": "access_switch",
-      "x": {{ layout[name][0] }}, "y": {{ layout[name][1] }}, "interfaces": {}, "gateway": "",
-      "interfaces_v6": {}, "gateway_v6": "", "vlan": 0, "wireless": false, "ap": ""
-    },
-{% endfor %}
-{% for z in zones if z.kind != 'handoff' %}
-{% set model, category, role = {'SRV':('Server-PT','server','server_host'), 'LT':('Laptop-PT','laptop','end_host'), 'PC':('PC-PT','pc','end_host')}[z.device.rstrip('0123456789')] %}
-    {
-      "name": "{{ z.device }}", "model": "{{ model }}", "category": "{{ category }}", "role": "{{ role }}",
-      "x": {{ layout[z.device][0] }}, "y": {{ layout[z.device][1] }},
-      "interfaces": {"FastEthernet0": "{{ z.host }}/{{ z.cidr.split('/')[1] }}"},
-      "gateway": "{{ z.gateway }}", "interfaces_v6": {}, "gateway_v6": "", "vlan": {{ z.id }}, "wireless": false, "ap": ""
+      "name": "{{ name }}", "model": "{{ node.model }}", "category": "{{ category }}", "role": "{{ 'core_router' if name in ['R1','R2'] else role }}",
+      "x": {{ xy[0] }}, "y": {{ xy[1] }}, "interfaces": {{ node.interfaces | to_json }},
+      "gateway": "{{ node.gateway | default('') }}", "interfaces_v6": {}, "gateway_v6": "",
+      "vlan": {{ node.vlan | default(0) }}, "wireless": false, "ap": ""
     }{{ ',' if not loop.last }}
 {% endfor %}
   ],
-  "links": [
-{% for link in uplinks %}
-    {{ link | to_json }},
-{% endfor %}
-{% for z in zones %}
-    {"device_a": "{{ z.switch }}", "port_a": "{{ z.port }}", "device_b": "{{ z.device }}", "port_b": "{{ z.peer }}", "cable": "straight"},
-{% endfor %}
-    {"device_a": "R5", "port_a": "GigabitEthernet0/1", "device_b": "R6", "port_b": "GigabitEthernet0/0", "cable": "cross"}
-  ],
+  "links": {{ links | to_nice_json(indent=2) }},
   "vlans": [
 {% for z in zones %}
     {"vlan_id": {{ z.id }}, "name": "{{ z.label }}", "subnet": "{{ z.cidr }}"}{{ ',' if not loop.last }}
 {% endfor %}
   ],
-  "access_ports": [
-{% for z in zones %}
-    {"switch": "{{ z.switch }}", "port": "{{ z.port }}", "vlan_id": {{ z.id }}}{{ ',' if not loop.last }}
-{% endfor %}
-  ],
+  "access_ports": {{ access | to_nice_json(indent=2) }},
   "trunks": {{ trunks | to_nice_json(indent=2) }},
   "subinterfaces": {{ subs | to_nice_json(indent=2) }},
   "extra_cli": {{ commands | to_nice_json(indent=2) }},

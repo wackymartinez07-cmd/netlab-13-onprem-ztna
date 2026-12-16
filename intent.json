@@ -21,8 +21,12 @@
     "vlans": [81, 82, 83],
     "workers_cidr": "192.0.2.0/24",
     "published_cidr": "198.51.100.0/24",
-    "isp_cidr": "203.0.113.0/30"
+    "isp_cidr": "203.0.113.0/24"
   },
+  "providers": [
+    {"name": "ISP-A", "cost": 10},
+    {"name": "ISP-B", "cost": 200}
+  ],
   "priorities": {
     "R1": 110,
     "R2": 100

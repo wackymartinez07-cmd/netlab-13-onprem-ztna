@@ -10,6 +10,7 @@ from ops import summarize
 
 def collect(rows):
     suites, decisions, sites = [], [], []
+    sessions = []
     children = 0
     passed = False
     for row in rows:
@@ -24,6 +25,8 @@ def collect(rows):
                 children += 1
             else:
                 suites.append(name)
+        if name == "TestSameConnectionReauthorization" and "session-evidence " in event.get("Output", ""):
+            sessions.append(json.loads(event["Output"].split("session-evidence ", 1)[1]))
         if "site-evidence " in event.get("Output", ""):
             observation = json.loads(event["Output"].split("site-evidence ", 1)[1])
             if set(observation) != {"site", "app", "status"} or observation["status"] != 200:
@@ -35,6 +38,13 @@ def collect(rows):
     expected.add(("hq", "/console"))
     if {(s["site"], s["app"]) for s in sites} != expected:
         raise ValueError("site coverage incomplete or unauthorized grant")
+    if sessions != [{"statuses": [200, 401, 403, 200, 200], "reused": [False, True, True, True, False]}]:
+        raise ValueError("missing reauthorization and reconnect proof")
+    controls = {"TestSameConnectionReauthorization", "TestSiteAssuranceAgeBoundaries", "TestProofClientTLSBoundaries",
+                "TestClassifiedReleaseAndContainment", "TestLabelBindingAndWorkloadIdentity", "TestSiteEvidenceAndBoundaries",
+                "TestProofRoleResourceNetworkAndHeaders", "TestProofLiveDeviceRegistry", "TestMalformedInputDoesNotCreateReport"}
+    if not controls.issubset(suites):
+        raise ValueError(f"missing session, presentation or application controls: {sorted(controls.difference(suites))}")
     if not passed or not decisions:
         raise ValueError("no verified access exercise")
     # Replay at collection time, not at some later operator wall clock.
@@ -51,6 +61,7 @@ def collect(rows):
         "scope": "Local TLS clients, gateways and origins with disposable trust roots and signed synthetic access tokens. No external IdP or managed fleet.",
         "passedTests": sorted(suites), "passedSubtests": children,
         "authenticatedSites": sites,
+        "sessionExercise": sessions[0],
         "incidentExercise": decisions, "observedAlerts": analysis,
     }
 

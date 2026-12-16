@@ -17,6 +17,7 @@
     "TestProofUnavailableOriginDoesNotFallBack",
     "TestProofUpstreamTLSAndRedirect",
     "TestPublishedEdgeRequiresMatchingSAN",
+    "TestSameConnectionReauthorization",
     "TestSiteAssuranceAgeBoundaries",
     "TestSiteClaimAndRemoteAssurance",
     "TestSiteEvidenceAndBoundaries",
@@ -70,9 +71,25 @@
       "status": 200
     }
   ],
+  "sessionExercise": {
+    "reused": [
+      false,
+      true,
+      true,
+      true,
+      false
+    ],
+    "statuses": [
+      200,
+      401,
+      403,
+      200,
+      200
+    ]
+  },
   "incidentExercise": [
     {
-      "time": "2026-12-16T05:56:13Z",
+      "time": "2026-12-16T06:58:34Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
@@ -80,7 +97,7 @@
       "duration_ms": 10
     },
     {
-      "time": "2026-12-16T05:56:13Z",
+      "time": "2026-12-16T06:58:34Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
@@ -88,15 +105,15 @@
       "duration_ms": 10
     },
     {
-      "time": "2026-12-16T05:56:13Z",
+      "time": "2026-12-16T06:58:34Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
       "app": "/console",
-      "duration_ms": 11
+      "duration_ms": 10
     },
     {
-      "time": "2026-12-16T05:56:13Z",
+      "time": "2026-12-16T06:58:34Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
@@ -104,7 +121,7 @@
       "duration_ms": 10
     },
     {
-      "time": "2026-12-16T05:56:13Z",
+      "time": "2026-12-16T06:58:34Z",
       "decision": "deny",
       "status": 403,
       "reason": "posture_or_revocation",
@@ -112,7 +129,7 @@
       "duration_ms": 1
     },
     {
-      "time": "2026-12-16T05:56:13Z",
+      "time": "2026-12-16T06:58:34Z",
       "decision": "deny",
       "status": 403,
       "reason": "posture_or_revocation",
@@ -120,7 +137,7 @@
       "duration_ms": 1
     },
     {
-      "time": "2026-12-16T05:56:13Z",
+      "time": "2026-12-16T06:58:34Z",
       "decision": "deny",
       "status": 403,
       "reason": "posture_or_revocation",
@@ -128,7 +145,7 @@
       "duration_ms": 1
     },
     {
-      "time": "2026-12-16T05:56:13Z",
+      "time": "2026-12-16T06:58:34Z",
       "decision": "deny",
       "status": 403,
       "reason": "posture_or_revocation",
@@ -136,7 +153,7 @@
       "duration_ms": 1
     },
     {
-      "time": "2026-12-16T05:56:13Z",
+      "time": "2026-12-16T06:58:34Z",
       "decision": "deny",
       "status": 403,
       "reason": "posture_or_revocation",
@@ -144,7 +161,7 @@
       "duration_ms": 1
     },
     {
-      "time": "2026-12-16T05:56:13Z",
+      "time": "2026-12-16T06:58:34Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
@@ -152,20 +169,20 @@
       "duration_ms": 10
     },
     {
-      "time": "2026-12-16T05:56:13Z",
+      "time": "2026-12-16T06:58:34Z",
       "decision": "error",
       "status": 502,
       "reason": "origin_response",
       "app": "/ledger",
-      "duration_ms": 10
+      "duration_ms": 11
     },
     {
-      "time": "2026-12-16T05:56:13Z",
+      "time": "2026-12-16T06:58:34Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
       "app": "/ledger",
-      "duration_ms": 10
+      "duration_ms": 13
     }
   ],
   "observedAlerts": {

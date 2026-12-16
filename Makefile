@@ -3,13 +3,16 @@ export GOTOOLCHAIN := local
 export CHECKPOINT_DISABLE := 1
 ANSIBLE := uvx --python 3.13 --from ansible-core==2.19.5 ansible-playbook
 
-.PHONY: verify network access package
-verify: network access package
+.PHONY: verify network access package layers
+verify: layers package
+
+layers: network access
+	python3 verify_layers.py
 
 network:
 	terraform -chdir=ipam fmt -check
 	python3 lab.py build
-	@set -eu; files=(build/{plan,edge-a,edge-b,portal,origin-*}.json); sha256sum "$${files[@]}" > build/expected.sha256; \
+	@set -eu; files=(build/{plan,provisioning,edge-a,edge-b,portal,origin-*}.json); sha256sum "$${files[@]}" > build/expected.sha256; \
 	python3 lab.py build > build/second-render.log; \
 	grep -E 'changed=0 .*failed=0' build/second-render.log; sha256sum -c build/expected.sha256
 	python3 lab.py check build/plan.json
