@@ -62,6 +62,8 @@ def transport(intent, prefixes, zones):
     edges = [zones["SRV1"], zones["SRV2"]]
     outside = [zones["LT1"], zones["LT2"], zones["PC9"]]
     dmz = edges + [zones["SRV6"]]
+    siem, monitor = zones["SIEM"]["host"], zones["NMS"]["host"]
+    monitored = dmz + [z for z in zones.values() if z["kind"] == "origin"]
 
     def node(name, model, ports):
         nodes[name] = dict(model=model, interfaces=ports)
@@ -99,17 +101,21 @@ def transport(intent, prefixes, zones):
         cli[hub] = ipsec(tail[2], [(b, a) for a, b in pairs])
         tunnels.append({router: str(head[2]), hub: str(tail[2])})
         peers[ce] = (tail[2], head[2])
-        routes.extend([route(router, head[2], tail[1]), route(hub, tail[2], head[1])])
+        routes.extend([route(router, head[2], tail[1]), route(hub, tail[2], head[1]),
+                       route(hub, siem, zones[hub]["gateway"])])
         for c in people:
             routes.extend([route(router, c["cidr"], inside[1]), route(hub, c["host"], head[1])])
         for e in edges:
             routes.extend([route(router, e["host"], tail[1]), route(hub, e["host"], zones[hub]["gateway"])])
 
     # Screen public aliases before NAT. IOS, not the simulated ASA, resolves the HSRP gateway.
-    inside, public, handoff = nets["public_inside"], nets["public"], zones["R5"]
+    inside, public, handoff = nets["public_inside"], nets["public"], zones["IPS-HQ"]
+    inspection = nets["sensor_inside"]
     fw_ports, appliances["FW-HQ"] = firewalls.perimeter(outside, dmz, inside, public)
     node("FW-HQ", "5506-X", fw_ports)
-    node("R5", "2911", {G[0]: handoff["host"] + "/29", G[1]: f"{inside[2]}/30"})
+    node("R5", "2911", {G[0]: f"{inspection[1]}/30", G[1]: f"{inside[2]}/30"})
+    node("IPS-HQ", "ISR4331", {ISR[0]: f"{inspection[2]}/30", ISR[1]: handoff["host"] + "/29"})
+    links.append(cable("R5", G[0], "IPS-HQ", ISR[0], "cross"))
     nodes["CE-HQ"]["interfaces"][F[1]] = f"{public[2]}/30"
     links.extend([cable("FW-HQ", firewalls.port(1), "R5", G[1], "cross"),
                   cable("FW-HQ", firewalls.port(2), "CE-HQ", F[1])])
@@ -117,16 +123,30 @@ def transport(intent, prefixes, zones):
     routes.append(route("CE-HQ", prefixes["published"], public[1]))
     routes.append(route("R5", intent["external"]["workers_cidr"], inside[1]))
     cli["R5"] = [f"interface {G[0]}", "ip nat inside", "exit", f"interface {G[1]}", "ip nat outside", "exit"]
+    routes.extend([route("R5", siem, inspection[2]), route("IPS-HQ", intent["external"]["workers_cidr"], inspection[1])])
+    for z in monitored:
+        routes.append(route("IPS-HQ", z["host"], handoff["gateway"]))
     for z in dmz:
-        routes.append(route("R5", z["host"], handoff["gateway"]))
+        routes.append(route("R5", z["host"], inspection[2]))
         cli["R5"].append(f"ip nat inside source static {z['host']} {z['published']}")
     publications = [(c, d) for c in outside for d in dmz if c["kind"] != "visitor" or d["kind"] == "portal"]
     ingress(cli["R5"], G[1], 199, [f"tcp host {c['host']} host {d['published']} eq 443" for c, d in publications])
-    # Count HSRP hellos separately so idle default-deny counters are meaningful.
+    replies = [f"tcp host {d['host']} eq 443 host {c['host']} established" for c, d in publications]
+    ingress(cli["R5"], G[0], 101, [*replies, f"icmp host {inspection[2]} host {inspection[1]} echo-reply"])
+
+    # Inspect the translated flow. Only the adjacent NAT router may originate the diagnostic echo.
+    sensor = cli["IPS-HQ"]
+    ingress(sensor, ISR[0], 171, [f"tcp host {c['host']} host {d['host']} eq 443" for c, d in publications] +
+            [f"udp host {inspection[1]} host {siem} eq 514", f"icmp host {inspection[1]} host {inspection[2]} echo"])
     core = IPv4Network(handoff["cidr"])
-    cli["R5"].extend(f"access-list 101 deny udp host {core[i]} host 224.0.0.2 eq 1985" for i in (2, 3))
-    ingress(cli["R5"], G[0], 101, [f"tcp host {d['host']} eq 443 host {c['host']} established"
-                                    for c, d in publications])
+    sensor.extend(f"access-list 172 deny udp host {core[i]} host 224.0.0.2 eq 1985" for i in (2, 3))
+    senders = (core[2], core[3], zones["HUB-CHI"]["host"], zones["HUB-DAL"]["host"])
+    ingress(sensor, ISR[1], 172, replies + [f"udp host {src} host {siem} eq 514" for src in senders] +
+            [f"icmp host {z['host']} host {monitor} echo-reply" for z in monitored])
+    for name in ("R5", "IPS-HQ", "HUB-CHI", "HUB-DAL"):
+        cli[name].extend(["service timestamps log datetime msec", f"logging host {siem}", "logging on"])
+        if name != "R5":
+            cli[name].extend(["ip ips name NORTHSTAR", "ip ips notify log"])
 
     # Each provider is a separate routed switch. No private LAN is advertised into OSPF.
     workers = IPv4Network(intent["external"]["workers_cidr"])

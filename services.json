@@ -46,5 +46,21 @@
     "pages": {
       "index.html": "<html><head><title>Northstar | public help</title></head><body><h1>northstar-portal</h1><p>Public help only. Contact your service desk to enroll a managed device. Never send a password or access token.</p></body></html>"
     }
+  },
+  {
+    "device": "SIEM",
+    "enable": false,
+    "https_enable": true,
+    "pages": {
+      "index.html": "<html><head><title>Northstar | SOC intake</title></head><body><h1>northstar-siem</h1><p>Security desk / VLAN 95</p><p>View the actual event queue on SIEM under Services &gt; SYSLOG. Look for IPS signature 2004 and confirm which sensor sent it. Correlate the exported events in the Linux SOC console.</p></body></html>"
+    }
+  },
+  {
+    "device": "NMS",
+    "enable": false,
+    "https_enable": true,
+    "pages": {
+      "index.html": "<html><head><title>Northstar | Monitoring</title></head><body><h1>northstar-nms</h1><p>Health desk / VLAN 96</p><p>Use the NMS command prompt to check the six application servers and the SIEM. Echo is permitted. NMS does not have application access. The central status report uses measured observations, not this page.</p></body></html>"
+    }
   }
 ]

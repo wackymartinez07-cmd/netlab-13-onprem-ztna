@@ -3,8 +3,9 @@
  'PC5':[58,320], 'PC6':[58,432], 'SW4':[176,376], 'FW-CHI':[285,376], 'R3':[405,376], 'CE-CHI':[525,376],
  'PC7':[58,516], 'PC8':[58,626], 'SW5':[176,570], 'FW-DAL':[285,570], 'R4':[405,570], 'CE-DAL':[525,570],
  'ISP-A':[697,302], 'ISP-B':[744,458], 'CE-HQ':[867,376],
- 'FW-HQ':[815,220], 'R5':[1000,220], 'HUB-CHI':[1000,376], 'HUB-DAL':[1000,528],
- 'SRV1':[1080,138], 'SRV2':[1195,138], 'SRV6':[1310,138], 'SW3':[1184,376],
+ 'FW-HQ':[797,227], 'R5':[903,227], 'IPS-HQ':[1010,258], 'HUB-CHI':[1000,376], 'HUB-DAL':[1000,528],
+ 'SOC':[953,137], 'SIEM':[1115,137], 'NMS':[1280,137], 'SW7':[1120,222],
+ 'SRV1':[1098,556], 'SRV2':[1188,596], 'SRV6':[1281,599], 'SW3':[1184,376],
  'R1':[1340,290], 'R2':[1340,477], 'SW1':[1510,290], 'SW2':[1510,477],
  'PC1':[1659,143], 'PC2':[1830,143], 'PC3':[1659,330], 'PC4':[1830,265],
  'SRV3':[1659,447], 'SRV4':[1830,501], 'SRV5':[1659,602]
@@ -15,7 +16,7 @@
  'Server-PT':['server','server_host'], 'Laptop-PT':['laptop','end_host'], 'PC-PT':['pc','end_host']
 } %}
 {
-  "name": "Northstar / dual-provider IPsec and screened remote access",
+  "name": "Northstar / dual-provider IPsec, screened DMZ and security operations",
   "devices": [
 {% for name, xy in layout.items() %}
 {% set node = nodes[name] %}

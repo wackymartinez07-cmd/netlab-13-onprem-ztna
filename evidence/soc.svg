@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 716" role="img">
+<title>Northstar security operations snapshot</title>
+<g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1080" height="716" rx="0" fill="#eaf0f5"/>
+<rect x="0" y="0" width="1080" height="108" rx="0" fill="#122d47"/>
+<text x="28" y="32" fill="#72e2dc" font-size="13" font-weight="700">NORTHSTAR    /    13     +     SECURITY OPERATIONS</text>
+<text x="28" y="75" fill="white" font-size="32" font-weight="700">Analyst handover</text>
+<text x="725" y="39" fill="#72e2dc" font-size="14" font-weight="700">RECORDED EXERCISE</text>
+<text x="725" y="70" fill="white" font-size="18" font-weight="700">2026-12-16  09:43:31 UTC</text>
+<rect x="24" y="126" width="196" height="88" rx="10" fill="white"/>
+<text x="40" y="154" fill="#52687c" font-size="12" font-weight="700">RETAINED EVENTS</text>
+<text x="40" y="192" fill="#193650" font-size="28" font-weight="700">339</text>
+<rect x="233" y="126" width="196" height="88" rx="10" fill="white"/>
+<text x="249" y="154" fill="#52687c" font-size="12" font-weight="700">FRESH FEEDS</text>
+<text x="249" y="192" fill="#057267" font-size="28" font-weight="700">8 / 8</text>
+<rect x="442" y="126" width="196" height="88" rx="10" fill="white"/>
+<text x="458" y="154" fill="#52687c" font-size="12" font-weight="700">OPEN CASES</text>
+<text x="458" y="192" fill="#995308" font-size="28" font-weight="700">12</text>
+<rect x="651" y="126" width="196" height="88" rx="10" fill="white"/>
+<text x="667" y="154" fill="#52687c" font-size="12" font-weight="700">ACKNOWLEDGED</text>
+<text x="667" y="192" fill="#193650" font-size="28" font-weight="700">0</text>
+<rect x="860" y="126" width="196" height="88" rx="10" fill="white"/>
+<text x="876" y="154" fill="#52687c" font-size="12" font-weight="700">CLOSED</text>
+<text x="876" y="192" fill="#193650" font-size="28" font-weight="700">1</text>
+<rect x="24" y="230" width="483" height="195" rx="10" fill="white"/>
+<text x="43" y="262" fill="#193650" font-size="19" font-weight="700">Network coverage</text>
+<text x="43" y="300" fill="#193650" font-size="14" font-weight="400">Cabled paths</text>
+<rect x="252" y="290" width="137" height="9" rx="4" fill="#e3ebf1"/>
+<rect x="252" y="290" width="137.0" height="9" rx="4" fill="#057267"/>
+<text x="408" y="300" fill="#057267" font-size="15" font-weight="700">52 / 52</text>
+<text x="43" y="332" fill="#193650" font-size="14" font-weight="400">Routing peers by router</text>
+<rect x="252" y="322" width="137" height="9" rx="4" fill="#e3ebf1"/>
+<rect x="252" y="322" width="137.0" height="9" rx="4" fill="#057267"/>
+<text x="408" y="332" fill="#057267" font-size="15" font-weight="700">6 / 6</text>
+<text x="43" y="364" fill="#193650" font-size="14" font-weight="400">HTTPS service switches</text>
+<rect x="252" y="354" width="137" height="9" rx="4" fill="#e3ebf1"/>
+<rect x="252" y="354" width="137.0" height="9" rx="4" fill="#057267"/>
+<text x="408" y="364" fill="#057267" font-size="15" font-weight="700">8 / 8</text>
+<text x="43" y="396" fill="#193650" font-size="14" font-weight="400">SYSLOG receiver</text>
+<rect x="252" y="386" width="137" height="9" rx="4" fill="#e3ebf1"/>
+<rect x="252" y="386" width="137.0" height="9" rx="4" fill="#057267"/>
+<text x="408" y="396" fill="#057267" font-size="15" font-weight="700">1 / 1</text>
+<rect x="24" y="441" width="483" height="210" rx="10" fill="white"/>
+<text x="43" y="474" fill="#193650" font-size="19" font-weight="700">Feed freshness</text>
+<text x="329" y="473" fill="#52687c" font-size="13" font-weight="400">300 s window</text>
+<rect x="44" y="502" width="9" height="9" rx="4" fill="#057267"/>
+<text x="61" y="512" fill="#193650" font-size="13" font-weight="700">edge-a</text>
+<text x="197" y="512" fill="#057267" font-size="13" font-weight="400">1 s</text>
+<rect x="44" y="537" width="9" height="9" rx="4" fill="#057267"/>
+<text x="61" y="547" fill="#193650" font-size="13" font-weight="700">edge-b</text>
+<text x="197" y="547" fill="#057267" font-size="13" font-weight="400">0 s</text>
+<rect x="44" y="572" width="9" height="9" rx="4" fill="#057267"/>
+<text x="61" y="582" fill="#193650" font-size="13" font-weight="700">portal</text>
+<text x="197" y="582" fill="#057267" font-size="13" font-weight="400">4 s</text>
+<rect x="44" y="607" width="9" height="9" rx="4" fill="#057267"/>
+<text x="61" y="617" fill="#193650" font-size="13" font-weight="700">origin-ledger</text>
+<text x="197" y="617" fill="#057267" font-size="13" font-weight="400">1 s</text>
+<rect x="277" y="502" width="9" height="9" rx="4" fill="#057267"/>
+<text x="294" y="512" fill="#193650" font-size="13" font-weight="700">origin-stock</text>
+<text x="430" y="512" fill="#057267" font-size="13" font-weight="400">1 s</text>
+<rect x="277" y="537" width="9" height="9" rx="4" fill="#057267"/>
+<text x="294" y="547" fill="#193650" font-size="13" font-weight="700">origin-console</text>
+<text x="430" y="547" fill="#057267" font-size="13" font-weight="400">1 s</text>
+<rect x="277" y="572" width="9" height="9" rx="4" fill="#057267"/>
+<text x="294" y="582" fill="#193650" font-size="13" font-weight="700">syslog</text>
+<text x="430" y="582" fill="#057267" font-size="13" font-weight="400">5 s</text>
+<rect x="277" y="607" width="9" height="9" rx="4" fill="#057267"/>
+<text x="294" y="617" fill="#193650" font-size="13" font-weight="700">monitor</text>
+<text x="430" y="617" fill="#057267" font-size="13" font-weight="400">5 s</text>
+<rect x="523" y="230" width="533" height="421" rx="10" fill="white"/>
+<text x="542" y="262" fill="#193650" font-size="19" font-weight="700">Incident queue</text>
+<text x="898" y="262" fill="#52687c" font-size="12" font-weight="700">OPEN FIRST</text>
+<text x="542" y="295" fill="#52687c" font-size="12" font-weight="700">ID</text>
+<text x="595" y="295" fill="#52687c" font-size="12" font-weight="700">RULE</text>
+<text x="784" y="295" fill="#52687c" font-size="12" font-weight="700">SOURCE</text>
+<text x="926" y="295" fill="#52687c" font-size="12" font-weight="700">STATE</text>
+<rect x="535" y="304" width="509" height="22" rx="4" fill="#f1f5f9"/>
+<text x="542" y="320" fill="#52687c" font-size="12" font-weight="400">13</text>
+<text x="595" y="320" fill="#193650" font-size="13" font-weight="700">Service failure</text>
+<text x="784" y="320" fill="#193650" font-size="13" font-weight="400">edge-a</text>
+<text x="926" y="320" fill="#995308" font-size="13" font-weight="700">open</text>
+<text x="542" y="343" fill="#52687c" font-size="12" font-weight="400">12</text>
+<text x="595" y="343" fill="#193650" font-size="13" font-weight="700">Posture / revocation</text>
+<text x="784" y="343" fill="#193650" font-size="13" font-weight="400">edge-a</text>
+<text x="926" y="343" fill="#995308" font-size="13" font-weight="700">open</text>
+<rect x="535" y="350" width="509" height="22" rx="4" fill="#f1f5f9"/>
+<text x="542" y="366" fill="#52687c" font-size="12" font-weight="400">10</text>
+<text x="595" y="366" fill="#193650" font-size="13" font-weight="700">Deny burst</text>
+<text x="784" y="366" fill="#193650" font-size="13" font-weight="400">edge-a</text>
+<text x="926" y="366" fill="#995308" font-size="13" font-weight="700">open</text>
+<text x="542" y="389" fill="#52687c" font-size="12" font-weight="400">8</text>
+<text x="595" y="389" fill="#193650" font-size="13" font-weight="700">Service failure</text>
+<text x="784" y="389" fill="#193650" font-size="13" font-weight="400">origin-ledger</text>
+<text x="926" y="389" fill="#995308" font-size="13" font-weight="700">open</text>
+<rect x="535" y="396" width="509" height="22" rx="4" fill="#f1f5f9"/>
+<text x="542" y="412" fill="#52687c" font-size="12" font-weight="400">5</text>
+<text x="595" y="412" fill="#193650" font-size="13" font-weight="700">Network + application</text>
+<text x="784" y="412" fill="#193650" font-size="13" font-weight="400">cross-source</text>
+<text x="926" y="412" fill="#995308" font-size="13" font-weight="700">open</text>
+<text x="542" y="435" fill="#52687c" font-size="12" font-weight="400">7</text>
+<text x="595" y="435" fill="#193650" font-size="13" font-weight="700">Deny burst</text>
+<text x="784" y="435" fill="#193650" font-size="13" font-weight="400">portal</text>
+<text x="926" y="435" fill="#995308" font-size="13" font-weight="700">open</text>
+<rect x="535" y="442" width="509" height="22" rx="4" fill="#f1f5f9"/>
+<text x="542" y="458" fill="#52687c" font-size="12" font-weight="400">6</text>
+<text x="595" y="458" fill="#193650" font-size="13" font-weight="700">Path detection</text>
+<text x="784" y="458" fill="#193650" font-size="13" font-weight="400">portal</text>
+<text x="926" y="458" fill="#995308" font-size="13" font-weight="700">open</text>
+<text x="542" y="481" fill="#52687c" font-size="12" font-weight="400">11</text>
+<text x="595" y="481" fill="#193650" font-size="13" font-weight="700">IPS quarantine</text>
+<text x="784" y="481" fill="#193650" font-size="13" font-weight="400">edge-a</text>
+<text x="926" y="481" fill="#995308" font-size="13" font-weight="700">open</text>
+<rect x="535" y="488" width="509" height="22" rx="4" fill="#f1f5f9"/>
+<text x="542" y="504" fill="#52687c" font-size="12" font-weight="400">9</text>
+<text x="595" y="504" fill="#193650" font-size="13" font-weight="700">Path detection</text>
+<text x="784" y="504" fill="#193650" font-size="13" font-weight="400">edge-a</text>
+<text x="926" y="504" fill="#995308" font-size="13" font-weight="700">open</text>
+<text x="542" y="527" fill="#52687c" font-size="12" font-weight="400">4</text>
+<text x="595" y="527" fill="#193650" font-size="13" font-weight="700">Signature burst</text>
+<text x="784" y="527" fill="#193650" font-size="13" font-weight="400">IPS-HQ</text>
+<text x="926" y="527" fill="#995308" font-size="13" font-weight="700">open</text>
+<rect x="535" y="534" width="509" height="22" rx="4" fill="#f1f5f9"/>
+<text x="542" y="550" fill="#52687c" font-size="12" font-weight="400">3</text>
+<text x="595" y="550" fill="#193650" font-size="13" font-weight="700">Signature burst</text>
+<text x="784" y="550" fill="#193650" font-size="13" font-weight="400">HUB-DAL</text>
+<text x="926" y="550" fill="#995308" font-size="13" font-weight="700">open</text>
+<text x="542" y="573" fill="#52687c" font-size="12" font-weight="400">2</text>
+<text x="595" y="573" fill="#193650" font-size="13" font-weight="700">Signature burst</text>
+<text x="784" y="573" fill="#193650" font-size="13" font-weight="400">HUB-CHI</text>
+<text x="926" y="573" fill="#995308" font-size="13" font-weight="700">open</text>
+<rect x="535" y="580" width="509" height="22" rx="4" fill="#f1f5f9"/>
+<text x="542" y="596" fill="#52687c" font-size="12" font-weight="400">1</text>
+<text x="595" y="596" fill="#193650" font-size="13" font-weight="700">Monitoring outage</text>
+<text x="784" y="596" fill="#193650" font-size="13" font-weight="400">SIEM</text>
+<text x="926" y="596" fill="#057267" font-size="13" font-weight="700">closed</text>
+<text x="542" y="628" fill="#52687c" font-size="13" font-weight="400">Showing 13 of 13 cases  /  details in JSON</text>
+<text x="28" y="686" fill="#122d47" font-size="15" font-weight="700">Snapshot only. A service switch is not a transaction check. A signature is not proof of a block.</text>
+</g></svg>

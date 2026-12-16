@@ -197,9 +197,43 @@ class PlanTests(unittest.TestCase):
         visitor = [line for line in rules if line.startswith("access-list PUBLIC extended permit tcp host 192.0.2.139 ")]
         self.assertEqual(visitor, ["access-list PUBLIC extended permit tcp host 192.0.2.139 host 198.51.100.12 eq 443"])
         self.assertFalse(any(line.startswith("route core ") and line.endswith(" 10.13.93.1") for line in rules))
-        published = {r["destination"] for r in self.plan["static_routes"]
-                     if r["router"] == "R5" and r["next_hop"] == "10.13.93.1"}
-        self.assertEqual(published, {"10.13.50.10", "10.13.51.10", "10.13.52.10"})
+        screened = {r["destination"] for r in self.plan["static_routes"]
+                    if r["router"] == "R5" and r["next_hop"] == "10.13.250.14"}
+        self.assertEqual(screened, {"10.13.50.10", "10.13.51.10", "10.13.52.10", "10.13.95.10"})
+        self.assertFalse(any(r["router"] == "R5" and r["next_hop"] == "10.13.93.1"
+                             for r in self.plan["static_routes"]))
+
+    def test_soc_must_be_isolated_from_users_and_itself(self):
+        for target in (10, 91, 95):
+            change = deepcopy(self.intent)
+            change["soc"]["analyst"] = target
+            with self.assertRaisesRegex(ValueError, "lan_ids"):
+                check_intent(change)
+
+    def test_security_vlan_cannot_replace_perimeter_acl(self):
+        change = deepcopy(self.intent)
+        change["soc"]["monitor"] = 72
+        with self.assertRaisesRegex(ValueError, "reserved inspection"):
+            check_intent(change)
+
+    def test_monitoring_cannot_become_an_application_tunnel(self):
+        self.plan["extra_cli"]["IPS-HQ"].insert(0, "access-list 196 permit tcp host 10.13.96.10 host 10.13.60.10 eq 443")
+        self.reject("policy")
+
+    def test_sensor_cannot_be_physically_bypassed(self):
+        link = next(l for l in self.plan["links"] if l["device_a"] == "R5")
+        link.update(device_b="SW3", port_b="FastEthernet0/24")
+        self.reject("IPS-HQ.interfaces: GigabitEthernet0/0/0 unlinked")
+
+    def test_log_sink_and_probes_follow_renumbering(self):
+        moved = dict(self.intent, site_cidr="172.18.0.0/16", soc={"analyst": 87, "siem": 88, "monitor": 89})
+        cfg = fabric(moved, prefixes_for(moved))
+        for router in ("R1", "R2", "R5", "HUB-CHI", "HUB-DAL", "IPS-HQ"):
+            self.assertIn("logging host 172.18.88.10", cfg["commands"][router])
+        monitor = [s for s in cfg["commands"]["IPS-HQ"] if s.startswith("access-list 189 permit ")]
+        self.assertTrue(any("icmp host 172.18.89.10 host 172.18.60.10 echo" in s for s in monitor))
+        self.assertEqual([s for s in monitor if " permit tcp " in s],
+                         ["access-list 189 permit tcp host 172.18.89.10 eq 443 host 172.18.87.11 established"])
 
     def test_nat_cannot_publish_origin(self):
         lines = self.plan["extra_cli"]["R5"]

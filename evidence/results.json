@@ -1,16 +1,25 @@
 {
   "simulator": "9.0.1.0858",
-  "devices": 39,
-  "links": 47,
-  "packetBytes": 229005,
+  "devices": 44,
+  "links": 52,
+  "packetBytes": 276037,
+  "presentation": {
+    "verifiedAfterReopen": true,
+    "nativeNotes": 50
+  },
+  "scope": "Isolated Packet Tracer lab: actual link and VLAN state, routing, ESP, ACL counters, HTTPS markers, receiver state and fresh IOS signature 2004 reports paired with diagnostic replies. This is not a general IDS benchmark, a live service dashboard, an identity provider or a failover-time guarantee. The separate local TLS and SIEM exercises use evidence/access.json and evidence/telemetry.json. Counts can include retransmissions and one check can cover multiple ports or flows.",
   "sha256": {
-    "lab.pkt": "dbf5a41c74dfa492d44b0e2994eeddc40fa429472c74f14c44cf8ff527692283",
-    "presentation.json": "33eb662843615de7b888a213d0e4f179c9c81dfd741ffb83b6fac3556b86ed33",
-    "services.json": "4af9525ec5c89158d7320aae1e436f249fc8b946e83e8939e893222dd4e46610",
-    "evidence/topology.png": "e29a05923330dee76660a7db85a982f63af09d3c32b8c03ee9c533b18e7dab8c",
-    "evidence/access.json": "b41c6cc5845e17292bb0ee0df0e7153ed2d8f1ed792aa19f862de5bcf4e78ec8",
-    "build/plan.json": "c043087390e86e84328e412b986f7d5e536192956bac73a5fe07557d78f4969f",
-    "build/provisioning.json": "b7c2c8327bf427380100d1ebab3c41e9902b0c85a2dfdab7bf10a6947520ebfa",
+    "lab.pkt": "e6873c4ff56589955dc25a81d77e471203758831fd2ad056b1c3dd3fada775dc",
+    "presentation.json": "9fbe2533f485afd59baa9960e9fe73173e8e909d0779c4282c0e88e4bfafc9d9",
+    "services.json": "b4e00dab06e8d539dcd6093a734ed1b29f5891810b1a929b4c6fcb0a376e8a10",
+    "sensors.js": "21b5808c357c86a67ef9b7bfb9af0de9a548c8e91398545f0722cf35758d83b9",
+    "collect.js": "b0e7d963fc31780b2e6fe8f0c1fe65e85b9f9d108c688e50def57909a7786be2",
+    "evidence/topology.png": "fced78bf46b8754af5d50bc8d71acee99ac33a9f081f464538001358283edf11",
+    "evidence/access.json": "f6ae5bcaea9f9ad0229620f4682a76b924ef123cbbe239353ef4e27de2224a85",
+    "evidence/telemetry.json": "b7d2ecfd778079237e176fa224601ce8e7cb3f94126b5a7619570bb3a38d7a3d",
+    "evidence/soc.svg": "fe795969a4bef55fb125ff2cc04d45e14619a28c20fc5410bf54f338998748c7",
+    "build/plan.json": "9825fa9e6d1f21fa21b9a9b7cbd6afc1f1f97f348007c48a1965494c3c78cbbd",
+    "build/provisioning.json": "391da6bcc41908fa34d0fc5af99f7598f6c13d62864aa13efea667cc78d50203",
     "build/edge-a.json": "ae12f08d443e4a6c41f7cb025754dc6bdc84310e59c32c561339216812738692",
     "build/edge-b.json": "f2bb3192e28d0b18b1df3ef30a26d872bd2b5705cfb762c6d7a9d7acebc2bbae",
     "build/portal.json": "897b0d51495a5d57690ab07cf7ab0903f93644062fbda8beb82373f2c019da65",
@@ -18,29 +27,29 @@
     "build/origin-stock.json": "9a9c7120f1c4cd947431cb4ffa31a9404a7a035c90c8f1abd5116d3e4d8f5943",
     "build/origin-console.json": "39f78bad4c354218c30b4127d362acf2528cd966d784201c07d970520f4d570f"
   },
-  "presentation": {
-    "verifiedAfterReopen": true,
-    "nativeNotes": 44
-  },
-  "scope": "The isolated Packet Tracer lab measures physical configuration, L2 admission, routes, encryption counters, TCP paths and ACL denials. It does not simulate an identity provider, prove facility access restrictions or measure failover time. Each check can cover multiple interfaces, flows or rules. Lost requests include retransmissions. Independent TLS, session and authorization results are in evidence/access.json.",
   "phases": {
     "baseline": {
-      "total": 152,
+      "total": 157,
       "allowed": 27,
       "denied": 56
     },
     "staging": {
-      "total": 22,
+      "total": 24,
       "allowed": 0,
       "denied": 0
     },
+    "soc-baseline": {
+      "total": 31,
+      "allowed": 2,
+      "denied": 10
+    },
     "core-fault": {
-      "total": 44,
+      "total": 45,
       "allowed": 27,
       "denied": 14
     },
     "restored": {
-      "total": 74,
+      "total": 77,
       "allowed": 27,
       "denied": 14
     },
@@ -50,12 +59,12 @@
       "denied": 0
     },
     "isp-a-down": {
-      "total": 29,
+      "total": 30,
       "allowed": 15,
       "denied": 6
     },
     "isp-a-down-restored": {
-      "total": 6,
+      "total": 7,
       "allowed": 3,
       "denied": 0
     },
@@ -65,12 +74,12 @@
       "denied": 0
     },
     "isp-b-down": {
-      "total": 29,
+      "total": 30,
       "allowed": 15,
       "denied": 6
     },
     "isp-b-down-restored": {
-      "total": 6,
+      "total": 7,
       "allowed": 3,
       "denied": 0
     },
@@ -105,9 +114,14 @@
       "denied": 0
     },
     "reopened": {
-      "total": 138,
+      "total": 142,
       "allowed": 27,
       "denied": 56
+    },
+    "soc-reopened": {
+      "total": 31,
+      "allowed": 2,
+      "denied": 10
     }
   },
   "checks": [
@@ -154,11 +168,11 @@
       "destination": "startup configurations",
       "expectation": "ASA policies saved; two disposable keys installed with peer-specific commands",
       "actual": {
-        "asa": {
-          "FW-CHI": 40,
-          "FW-DAL": 40,
-          "FW-HQ": 42
-        },
+        "asa": [
+          "FW-CHI",
+          "FW-DAL",
+          "FW-HQ"
+        ],
         "pairedEndpoints": [
           "R3",
           "HUB-CHI",
@@ -292,6 +306,18 @@
       "phase": "baseline",
       "name": "port lockdown",
       "source": "SW6",
+      "destination": "startup configuration",
+      "expectation": "post-deploy interface hardening accepted and saved",
+      "actual": {
+        "accepted": 13,
+        "verifiedPeers": 3
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "port lockdown",
+      "source": "SW7",
       "destination": "startup configuration",
       "expectation": "post-deploy interface hardening accepted and saved",
       "actual": {
@@ -612,6 +638,17 @@
     {
       "phase": "staging",
       "name": "persist IOS",
+      "source": "IPS-HQ",
+      "destination": "startup-config",
+      "expectation": "write memory completed with [OK]",
+      "actual": {
+        "confirmation": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "staging",
+      "name": "persist IOS",
       "source": "HUB-CHI",
       "destination": "startup-config",
       "expectation": "write memory completed with [OK]",
@@ -624,6 +661,17 @@
       "phase": "staging",
       "name": "persist IOS",
       "source": "HUB-DAL",
+      "destination": "startup-config",
+      "expectation": "write memory completed with [OK]",
+      "actual": {
+        "confirmation": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "staging",
+      "name": "persist IOS",
+      "source": "SW7",
       "destination": "startup-config",
       "expectation": "write memory completed with [OK]",
       "actual": {
@@ -759,18 +807,19 @@
       "destination": "logical workspace",
       "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
       "actual": {
-        "devices": 39,
-        "links": 47,
+        "devices": 44,
+        "links": 52,
         "implicitPowerDevices": 3,
         "ignoredPowerObjects": [
           "Power Distribution Device0",
           "Power Distribution Device1",
           "Power Distribution Device2"
         ],
-        "matchedPortPairs": 47,
+        "matchedPortPairs": 52,
         "addressDifferences": [],
         "unnumbered": [
           "R6:GigabitEthernet0/1",
+          "IPS-HQ:GigabitEthernet0/0/2",
           "R1:GigabitEthernet0/0",
           "R1:GigabitEthernet0/1",
           "R1:GigabitEthernet0/2",
@@ -814,47 +863,47 @@
           [
             "GigabitEthernet0/2.50",
             "150",
-            15
+            16
           ],
           [
             "GigabitEthernet0/2.51",
             "151",
-            15
+            16
           ],
           [
             "GigabitEthernet0/2.52",
             "152",
-            6
+            7
           ],
           [
             "GigabitEthernet0/1.60",
             "160",
-            5
+            6
           ],
           [
             "GigabitEthernet0/1.70",
             "170",
-            5
+            6
           ],
           [
             "GigabitEthernet0/1.80",
             "180",
-            5
+            6
           ],
           [
             "GigabitEthernet0/2.91",
             "191",
-            8
+            9
           ],
           [
             "GigabitEthernet0/2.92",
             "192",
-            8
+            9
           ],
           [
             "GigabitEthernet0/2.93",
             "193",
-            11
+            17
           ]
         ],
         "exact": true
@@ -892,47 +941,47 @@
           [
             "GigabitEthernet0/2.50",
             "150",
-            15
+            16
           ],
           [
             "GigabitEthernet0/2.51",
             "151",
-            15
+            16
           ],
           [
             "GigabitEthernet0/2.52",
             "152",
-            6
+            7
           ],
           [
             "GigabitEthernet0/1.60",
             "160",
-            5
+            6
           ],
           [
             "GigabitEthernet0/1.70",
             "170",
-            5
+            6
           ],
           [
             "GigabitEthernet0/1.80",
             "180",
-            5
+            6
           ],
           [
             "GigabitEthernet0/2.91",
             "191",
-            8
+            9
           ],
           [
             "GigabitEthernet0/2.92",
             "192",
-            8
+            9
           ],
           [
             "GigabitEthernet0/2.93",
             "193",
-            11
+            17
           ]
         ],
         "exact": true
@@ -950,7 +999,7 @@
           [
             "GigabitEthernet0/0",
             "101",
-            10
+            9
           ],
           [
             "GigabitEthernet0/1",
@@ -994,6 +1043,44 @@
             "GigabitEthernet0/1.83",
             "183",
             3
+          ]
+        ],
+        "exact": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "inbound filtering",
+      "source": "IPS-HQ",
+      "destination": "routed interfaces",
+      "expectation": "every ACL rule, order and binding matches the rendered commands, including explicit default deny",
+      "actual": {
+        "bindings": [
+          [
+            "GigabitEthernet0/0/0",
+            "171",
+            10
+          ],
+          [
+            "GigabitEthernet0/0/1",
+            "172",
+            20
+          ],
+          [
+            "GigabitEthernet0/0/2.94",
+            "194",
+            4
+          ],
+          [
+            "GigabitEthernet0/0/2.95",
+            "195",
+            4
+          ],
+          [
+            "GigabitEthernet0/0/2.96",
+            "196",
+            10
           ]
         ],
         "exact": true
@@ -1210,6 +1297,33 @@
     },
     {
       "phase": "baseline",
+      "name": "switch boundary",
+      "source": "SW7",
+      "destination": "segmentation",
+      "expectation": "single MAC, BPDU guard and no CDP on access ports; exact VLAN lists on trunks, unused ports shut, VTY off",
+      "actual": {
+        "secured": [
+          94,
+          95,
+          96
+        ],
+        "trunks": [
+          [
+            "GigabitEthernet0/1",
+            [
+              94,
+              95,
+              96
+            ]
+          ]
+        ],
+        "closed": 22,
+        "vty": 2
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
       "name": "guest gateway",
       "source": "PC4",
       "destination": "10.13.40.1",
@@ -1358,6 +1472,41 @@
       "actual": [
         [
           "10.13.50.10/32",
+          "10.13.250.14",
+          1
+        ],
+        [
+          "10.13.51.10/32",
+          "10.13.250.14",
+          1
+        ],
+        [
+          "10.13.52.10/32",
+          "10.13.250.14",
+          1
+        ],
+        [
+          "10.13.95.10/32",
+          "10.13.250.14",
+          1
+        ],
+        [
+          "192.0.2.0/24",
+          "10.13.250.9",
+          1
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "static forwarding",
+      "source": "IPS-HQ",
+      "destination": "routed prefixes",
+      "expectation": "only intended destination prefixes and next hops present",
+      "actual": [
+        [
+          "10.13.50.10/32",
           "10.13.93.1",
           1
         ],
@@ -1372,8 +1521,23 @@
           1
         ],
         [
+          "10.13.60.10/32",
+          "10.13.93.1",
+          1
+        ],
+        [
+          "10.13.70.10/32",
+          "10.13.93.1",
+          1
+        ],
+        [
+          "10.13.80.10/32",
+          "10.13.93.1",
+          1
+        ],
+        [
           "192.0.2.0/24",
-          "10.13.250.9",
+          "10.13.250.13",
           1
         ]
       ],
@@ -1403,6 +1567,11 @@
         ],
         [
           "10.13.51.10/32",
+          "10.13.91.1",
+          1
+        ],
+        [
+          "10.13.95.10/32",
           "10.13.91.1",
           1
         ],
@@ -1442,6 +1611,11 @@
           1
         ],
         [
+          "10.13.95.10/32",
+          "10.13.92.1",
+          1
+        ],
+        [
           "203.0.113.22/32",
           "203.0.113.9",
           1
@@ -1474,6 +1648,16 @@
         [
           "10.13.22.0/24",
           "10.13.92.4",
+          1
+        ],
+        [
+          "10.13.95.10/32",
+          "10.13.93.4",
+          1
+        ],
+        [
+          "10.13.96.10/32",
+          "10.13.93.4",
           1
         ],
         [
@@ -1519,6 +1703,16 @@
         [
           "10.13.22.0/24",
           "10.13.92.4",
+          1
+        ],
+        [
+          "10.13.95.10/32",
+          "10.13.93.4",
+          1
+        ],
+        [
+          "10.13.96.10/32",
+          "10.13.93.4",
           1
         ],
         [
@@ -1822,22 +2016,10 @@
           },
           {
             "server": "SRV1",
-            "result": "no page"
-          },
-          {
-            "server": "SRV1",
             "result": "marker"
           }
         ],
         "PC7": [
-          {
-            "server": "SRV2",
-            "result": "no page"
-          },
-          {
-            "server": "SRV2",
-            "result": "no page"
-          },
           {
             "server": "SRV2",
             "result": "no page"
@@ -1870,71 +2052,6 @@
     {
       "phase": "baseline",
       "name": "HTTPS marker",
-      "source": "PC6",
-      "destination": "SRV1",
-      "expectation": "received northstar-edge-a",
-      "actual": {
-        "url": "https://10.13.50.10",
-        "marker": "northstar-edge-a",
-        "bytes": 224
-      },
-      "pass": true
-    },
-    {
-      "phase": "baseline",
-      "name": "HTTPS marker",
-      "source": "PC6",
-      "destination": "SRV2",
-      "expectation": "received northstar-edge-b",
-      "actual": {
-        "url": "https://10.13.51.10",
-        "marker": "northstar-edge-b",
-        "bytes": 224
-      },
-      "pass": true
-    },
-    {
-      "phase": "baseline",
-      "name": "HTTPS marker",
-      "source": "PC7",
-      "destination": "SRV1",
-      "expectation": "received northstar-edge-a",
-      "actual": {
-        "url": "https://10.13.50.10",
-        "marker": "northstar-edge-a",
-        "bytes": 224
-      },
-      "pass": true
-    },
-    {
-      "phase": "baseline",
-      "name": "HTTPS marker",
-      "source": "PC7",
-      "destination": "SRV2",
-      "expectation": "received northstar-edge-b",
-      "actual": {
-        "url": "https://10.13.51.10",
-        "marker": "northstar-edge-b",
-        "bytes": 224
-      },
-      "pass": true
-    },
-    {
-      "phase": "baseline",
-      "name": "HTTPS marker",
-      "source": "PC8",
-      "destination": "SRV2",
-      "expectation": "received northstar-edge-b",
-      "actual": {
-        "url": "https://10.13.51.10",
-        "marker": "northstar-edge-b",
-        "bytes": 224
-      },
-      "pass": true
-    },
-    {
-      "phase": "baseline",
-      "name": "HTTPS marker",
       "source": "PC5",
       "destination": "SRV2",
       "expectation": "received northstar-edge-b",
@@ -1948,12 +2065,77 @@
     {
       "phase": "baseline",
       "name": "HTTPS marker",
+      "source": "PC6",
+      "destination": "SRV1",
+      "expectation": "received northstar-edge-a",
+      "actual": {
+        "url": "https://10.13.50.10",
+        "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "PC6",
+      "destination": "SRV2",
+      "expectation": "received northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "PC7",
+      "destination": "SRV1",
+      "expectation": "received northstar-edge-a",
+      "actual": {
+        "url": "https://10.13.50.10",
+        "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "PC7",
+      "destination": "SRV2",
+      "expectation": "received northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
       "source": "PC8",
       "destination": "SRV1",
       "expectation": "received northstar-edge-a",
       "actual": {
         "url": "https://10.13.50.10",
         "marker": "northstar-edge-a",
+        "bytes": 224
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTPS marker",
+      "source": "PC8",
+      "destination": "SRV2",
+      "expectation": "received northstar-edge-b",
+      "actual": {
+        "url": "https://10.13.51.10",
+        "marker": "northstar-edge-b",
         "bytes": 224
       },
       "pass": true
@@ -2484,8 +2666,8 @@
         "acl": 110,
         "addr": "10.13.60.10",
         "deniedBefore": 0,
-        "deniedAfter": 4,
-        "observation": "PC1 → https://10.13.60.10: no answer within 3s (right IP/DNS? HTTP on at the server? is there a route?)."
+        "deniedAfter": 8,
+        "observation": "PC1 → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
     },
@@ -2499,9 +2681,9 @@
         "router": "R1",
         "acl": 110,
         "addr": "10.13.70.10",
-        "deniedBefore": 4,
-        "deniedAfter": 11,
-        "observation": "PC1 → https://10.13.70.10: no answer within 3s (right IP/DNS? HTTP on at the server? is there a route?)."
+        "deniedBefore": 8,
+        "deniedAfter": 23,
+        "observation": "PC1 → https://10.13.70.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
     },
@@ -2515,9 +2697,9 @@
         "router": "R1",
         "acl": 110,
         "addr": "10.13.80.10",
-        "deniedBefore": 11,
-        "deniedAfter": 20,
-        "observation": "PC1 → https://10.13.80.10: no answer within 3s (right IP/DNS? HTTP on at the server? is there a route?)."
+        "deniedBefore": 23,
+        "deniedAfter": 44,
+        "observation": "PC1 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
     },
@@ -2532,8 +2714,8 @@
         "acl": 120,
         "addr": "10.13.60.10",
         "deniedBefore": 0,
-        "deniedAfter": 1,
-        "observation": "PC2 → https://10.13.60.10: no answer within 3s (right IP/DNS? HTTP on at the server? is there a route?)."
+        "deniedAfter": 8,
+        "observation": "PC2 → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
     },
@@ -2547,8 +2729,8 @@
         "router": "R1",
         "acl": 120,
         "addr": "10.13.70.10",
-        "deniedBefore": 6,
-        "deniedAfter": 11,
+        "deniedBefore": 8,
+        "deniedAfter": 23,
         "observation": "PC2 → https://10.13.70.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2563,8 +2745,8 @@
         "router": "R1",
         "acl": 120,
         "addr": "10.13.80.10",
-        "deniedBefore": 11,
-        "deniedAfter": 18,
+        "deniedBefore": 23,
+        "deniedAfter": 44,
         "observation": "PC2 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2580,7 +2762,7 @@
         "acl": 130,
         "addr": "10.13.60.10",
         "deniedBefore": 0,
-        "deniedAfter": 1,
+        "deniedAfter": 8,
         "observation": "PC3 → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2595,8 +2777,8 @@
         "router": "R1",
         "acl": 130,
         "addr": "10.13.70.10",
-        "deniedBefore": 1,
-        "deniedAfter": 4,
+        "deniedBefore": 8,
+        "deniedAfter": 23,
         "observation": "PC3 → https://10.13.70.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2611,8 +2793,8 @@
         "router": "R1",
         "acl": 130,
         "addr": "10.13.80.10",
-        "deniedBefore": 4,
-        "deniedAfter": 8,
+        "deniedBefore": 23,
+        "deniedAfter": 43,
         "observation": "PC3 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2628,7 +2810,7 @@
         "acl": 140,
         "addr": "10.13.50.10",
         "deniedBefore": 0,
-        "deniedAfter": 1,
+        "deniedAfter": 8,
         "observation": "PC4 → https://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2643,8 +2825,8 @@
         "router": "R1",
         "acl": 140,
         "addr": "10.13.51.10",
-        "deniedBefore": 1,
-        "deniedAfter": 6,
+        "deniedBefore": 8,
+        "deniedAfter": 23,
         "observation": "PC4 → https://10.13.51.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2659,8 +2841,8 @@
         "router": "R1",
         "acl": 140,
         "addr": "10.13.80.10",
-        "deniedBefore": 6,
-        "deniedAfter": 10,
+        "deniedBefore": 23,
+        "deniedAfter": 43,
         "observation": "PC4 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2675,8 +2857,8 @@
         "router": "R1",
         "acl": 110,
         "addr": "10.13.20.11",
-        "deniedBefore": 44,
-        "deniedAfter": 48,
+        "deniedBefore": 53,
+        "deniedAfter": 57,
         "observation": "PC1 → 10.13.20.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),"
       },
       "pass": true
@@ -2691,8 +2873,8 @@
         "router": "R1",
         "acl": 120,
         "addr": "10.13.30.11",
-        "deniedBefore": 59,
-        "deniedAfter": 63,
+        "deniedBefore": 53,
+        "deniedAfter": 57,
         "observation": "PC2 → 10.13.30.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),"
       },
       "pass": true
@@ -2707,8 +2889,8 @@
         "router": "R1",
         "acl": 130,
         "addr": "10.13.10.11",
-        "deniedBefore": 40,
-        "deniedAfter": 44,
+        "deniedBefore": 52,
+        "deniedAfter": 56,
         "observation": "PC3 → 10.13.10.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),"
       },
       "pass": true
@@ -2723,8 +2905,8 @@
         "router": "R1",
         "acl": 110,
         "addr": "10.13.50.10",
-        "deniedBefore": 48,
-        "deniedAfter": 57,
+        "deniedBefore": 57,
+        "deniedAfter": 65,
         "observation": "PC1 → http://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2740,7 +2922,7 @@
         "acl": 150,
         "addr": "10.13.51.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "SRV1 → https://10.13.51.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2756,7 +2938,7 @@
         "acl": 151,
         "addr": "10.13.50.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "SRV2 → https://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2788,7 +2970,7 @@
         "acl": 170,
         "addr": "10.13.80.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "SRV4 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2804,7 +2986,7 @@
         "acl": 180,
         "addr": "10.13.50.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "SRV5 → https://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2820,7 +3002,7 @@
         "acl": "FINANCE",
         "addr": "10.13.60.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "PC5 → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2836,7 +3018,7 @@
         "acl": "OPERATIONS",
         "addr": "10.13.70.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "PC6 → https://10.13.70.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2852,7 +3034,7 @@
         "acl": "FINANCE",
         "addr": "10.13.60.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "PC7 → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2868,7 +3050,7 @@
         "acl": "OPERATIONS",
         "addr": "10.13.70.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "PC8 → https://10.13.70.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2884,7 +3066,7 @@
         "acl": "FINANCE",
         "addr": "10.13.80.10",
         "deniedBefore": 12,
-        "deniedAfter": 21,
+        "deniedAfter": 20,
         "observation": "PC5 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2900,7 +3082,7 @@
         "acl": "OPERATIONS",
         "addr": "10.13.80.10",
         "deniedBefore": 12,
-        "deniedAfter": 21,
+        "deniedAfter": 20,
         "observation": "PC8 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -2995,8 +3177,8 @@
         "router": "R1",
         "acl": 110,
         "addr": "10.13.12.11",
-        "deniedBefore": 60,
-        "deniedAfter": 64,
+        "deniedBefore": 69,
+        "deniedAfter": 73,
         "observation": "PC1 → 10.13.12.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),"
       },
       "pass": true
@@ -3012,7 +3194,7 @@
         "acl": "FINANCE",
         "addr": "10.13.52.10",
         "deniedBefore": 28,
-        "deniedAfter": 37,
+        "deniedAfter": 36,
         "observation": "PC5 → https://10.13.52.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3028,7 +3210,7 @@
         "acl": "FINANCE",
         "addr": "10.13.52.10",
         "deniedBefore": 16,
-        "deniedAfter": 25,
+        "deniedAfter": 24,
         "observation": "PC7 → https://10.13.52.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3044,7 +3226,7 @@
         "acl": "PUBLIC",
         "addr": "198.51.100.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "PC9 → https://198.51.100.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3059,8 +3241,8 @@
         "firewall": "FW-HQ",
         "acl": "PUBLIC",
         "addr": "198.51.100.11",
-        "deniedBefore": 9,
-        "deniedAfter": 26,
+        "deniedBefore": 8,
+        "deniedAfter": 23,
         "observation": "PC9 → https://198.51.100.11: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3075,8 +3257,8 @@
         "firewall": "FW-HQ",
         "acl": "PUBLIC",
         "addr": "198.51.100.12",
-        "deniedBefore": 26,
-        "deniedAfter": 47,
+        "deniedBefore": 23,
+        "deniedAfter": 43,
         "observation": "PC9 → http://198.51.100.12: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3091,8 +3273,8 @@
         "firewall": "FW-HQ",
         "acl": "PUBLIC",
         "addr": "198.51.100.10",
-        "deniedBefore": 47,
-        "deniedAfter": 63,
+        "deniedBefore": 43,
+        "deniedAfter": 60,
         "observation": "LT1 → http://198.51.100.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3107,8 +3289,8 @@
         "firewall": "FW-HQ",
         "acl": "PUBLIC",
         "addr": "198.51.100.11",
-        "deniedBefore": 63,
-        "deniedAfter": 75,
+        "deniedBefore": 60,
+        "deniedAfter": 72,
         "observation": "LT2 → http://198.51.100.11: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3124,7 +3306,7 @@
         "acl": 181,
         "addr": "10.13.60.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "LT1 → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3140,7 +3322,7 @@
         "acl": 182,
         "addr": "10.13.70.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "LT2 → https://10.13.70.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3156,7 +3338,7 @@
         "acl": 181,
         "addr": "10.13.80.10",
         "deniedBefore": 12,
-        "deniedAfter": 21,
+        "deniedAfter": 20,
         "observation": "LT1 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3172,7 +3354,7 @@
         "acl": 182,
         "addr": "10.13.50.10",
         "deniedBefore": 12,
-        "deniedAfter": 21,
+        "deniedAfter": 20,
         "observation": "LT2 → https://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3188,7 +3370,7 @@
         "acl": 183,
         "addr": "10.13.80.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "PC9 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3236,7 +3418,7 @@
         "acl": 152,
         "addr": "10.13.50.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "SRV6 → https://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3251,8 +3433,8 @@
         "router": "R1",
         "acl": 152,
         "addr": "10.13.51.10",
-        "deniedBefore": 9,
-        "deniedAfter": 26,
+        "deniedBefore": 8,
+        "deniedAfter": 23,
         "observation": "SRV6 → https://10.13.51.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3267,8 +3449,8 @@
         "router": "R1",
         "acl": 152,
         "addr": "10.13.60.10",
-        "deniedBefore": 26,
-        "deniedAfter": 47,
+        "deniedBefore": 23,
+        "deniedAfter": 44,
         "observation": "SRV6 → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3283,8 +3465,8 @@
         "router": "R1",
         "acl": 152,
         "addr": "10.13.70.10",
-        "deniedBefore": 47,
-        "deniedAfter": 68,
+        "deniedBefore": 44,
+        "deniedAfter": 64,
         "observation": "SRV6 → https://10.13.70.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3299,8 +3481,8 @@
         "router": "R1",
         "acl": 152,
         "addr": "10.13.80.10",
-        "deniedBefore": 68,
-        "deniedAfter": 89,
+        "deniedBefore": 64,
+        "deniedAfter": 84,
         "observation": "SRV6 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3316,7 +3498,7 @@
         "acl": 150,
         "addr": "10.13.52.10",
         "deniedBefore": 12,
-        "deniedAfter": 21,
+        "deniedAfter": 20,
         "observation": "SRV1 → https://10.13.52.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3332,7 +3514,7 @@
         "acl": 170,
         "addr": "10.13.52.10",
         "deniedBefore": 12,
-        "deniedAfter": 21,
+        "deniedAfter": 20,
         "observation": "SRV4 → https://10.13.52.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3348,7 +3530,7 @@
         "acl": "FINANCE",
         "addr": "10.13.50.10",
         "deniedBefore": 40,
-        "deniedAfter": 49,
+        "deniedAfter": 48,
         "observation": "PC5 → http://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3364,7 +3546,7 @@
         "acl": "OPERATIONS",
         "addr": "10.13.51.10",
         "deniedBefore": 28,
-        "deniedAfter": 37,
+        "deniedAfter": 36,
         "observation": "PC8 → http://10.13.51.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -3383,10 +3565,15 @@
           "FW-DAL/FINANCE": 28,
           "FW-DAL/OPERATIONS": 40,
           "FW-DAL/VPN": 0,
-          "FW-HQ/PUBLIC": 78,
+          "FW-HQ/PUBLIC": 76,
           "FW-HQ/CORE": 0,
           "R5/199": 0,
           "R5/101": 0,
+          "IPS-HQ/171": 0,
+          "IPS-HQ/172": 0,
+          "IPS-HQ/194": 0,
+          "IPS-HQ/195": 0,
+          "IPS-HQ/196": 0,
           "R1/191": 0,
           "R1/192": 0,
           "R1/193": 0,
@@ -3400,10 +3587,15 @@
           "FW-DAL/FINANCE": 28,
           "FW-DAL/OPERATIONS": 40,
           "FW-DAL/VPN": 0,
-          "FW-HQ/PUBLIC": 78,
+          "FW-HQ/PUBLIC": 76,
           "FW-HQ/CORE": 0,
           "R5/199": 0,
           "R5/101": 0,
+          "IPS-HQ/171": 0,
+          "IPS-HQ/172": 0,
+          "IPS-HQ/194": 0,
+          "IPS-HQ/195": 0,
+          "IPS-HQ/196": 0,
           "R1/191": 0,
           "R1/192": 0,
           "R1/193": 0,
@@ -3526,8 +3718,8 @@
           [
             "FastEthernet0/23",
             93,
-            "R5",
-            "GigabitEthernet0/0"
+            "IPS-HQ",
+            "GigabitEthernet0/0/1"
           ]
         ],
         "mode": "SecureSticky",
@@ -3649,12 +3841,45 @@
     },
     {
       "phase": "baseline",
+      "name": "enrolled access ports",
+      "source": "SW7",
+      "destination": "verified cabled peers",
+      "expectation": "each sticky address matches its original physical peer and VLAN; one permitted address, no violations, shutdown on mismatch",
+      "actual": {
+        "verifiedPeers": [
+          [
+            "FastEthernet0/1",
+            94,
+            "SOC",
+            "FastEthernet0"
+          ],
+          [
+            "FastEthernet0/2",
+            95,
+            "SIEM",
+            "FastEthernet0"
+          ],
+          [
+            "FastEthernet0/3",
+            96,
+            "NMS",
+            "FastEthernet0"
+          ]
+        ],
+        "mode": "SecureSticky",
+        "violationAction": "Shutdown",
+        "mismatches": []
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
       "name": "unused physical ports",
       "source": "routers, switches and firewalls",
       "destination": "uncabled network ports",
       "expectation": "all unused data and ASA management interfaces administratively down, not merely disconnected",
       "actual": {
-        "closed": 214,
+        "closed": 236,
         "byDevice": {
           "SW1": 20,
           "SW2": 21,
@@ -3662,6 +3887,7 @@
           "SW4": 22,
           "SW5": 22,
           "SW6": 22,
+          "SW7": 22,
           "CE-HQ": 21,
           "ISP-A": 22,
           "ISP-B": 22,
@@ -3675,6 +3901,510 @@
           "HUB-DAL": 1
         },
         "openSpares": []
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "SOC service isolation",
+      "source": "SIEM",
+      "destination": "server services",
+      "expectation": "only measured service endpoints available",
+      "actual": {
+        "enabled": [
+          "HttpsServer",
+          "SyslogServer"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "SOC service isolation",
+      "source": "NMS",
+      "destination": "server services",
+      "expectation": "only measured service endpoints available",
+      "actual": {
+        "enabled": [
+          "HttpsServer"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "HTTPS marker",
+      "source": "SOC",
+      "destination": "SIEM",
+      "expectation": "received northstar-siem",
+      "actual": {
+        "url": "https://10.13.95.10",
+        "marker": "northstar-siem",
+        "bytes": 317
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "HTTPS marker",
+      "source": "SOC",
+      "destination": "NMS",
+      "expectation": "received northstar-nms",
+      "actual": {
+        "url": "https://10.13.96.10",
+        "marker": "northstar-nms",
+        "bytes": 336
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "network probe",
+      "source": "NMS",
+      "destination": "SIEM",
+      "expectation": "received all four monitored echoes after neighbor discovery",
+      "actual": {
+        "addr": "10.13.95.10",
+        "attempts": 1,
+        "final": "NMS → 10.13.95.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "network probe",
+      "source": "NMS",
+      "destination": "SRV1",
+      "expectation": "received all four monitored echoes after neighbor discovery",
+      "actual": {
+        "addr": "10.13.50.10",
+        "attempts": 1,
+        "final": "NMS → 10.13.50.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "network probe",
+      "source": "NMS",
+      "destination": "SRV2",
+      "expectation": "received all four monitored echoes after neighbor discovery",
+      "actual": {
+        "addr": "10.13.51.10",
+        "attempts": 1,
+        "final": "NMS → 10.13.51.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "network probe",
+      "source": "NMS",
+      "destination": "SRV3",
+      "expectation": "received all four monitored echoes after neighbor discovery",
+      "actual": {
+        "addr": "10.13.60.10",
+        "attempts": 1,
+        "final": "NMS → 10.13.60.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "network probe",
+      "source": "NMS",
+      "destination": "SRV4",
+      "expectation": "received all four monitored echoes after neighbor discovery",
+      "actual": {
+        "addr": "10.13.70.10",
+        "attempts": 1,
+        "final": "NMS → 10.13.70.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "network probe",
+      "source": "NMS",
+      "destination": "SRV5",
+      "expectation": "received all four monitored echoes after neighbor discovery",
+      "actual": {
+        "addr": "10.13.80.10",
+        "attempts": 1,
+        "final": "NMS → 10.13.80.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "network probe",
+      "source": "NMS",
+      "destination": "SRV6",
+      "expectation": "received all four monitored echoes after neighbor discovery",
+      "actual": {
+        "addr": "10.13.52.10",
+        "attempts": 1,
+        "final": "NMS → 10.13.52.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "HTTPS denied",
+      "source": "SOC",
+      "destination": "SRV3",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "IPS-HQ",
+        "acl": 194,
+        "addr": "10.13.60.10",
+        "deniedBefore": 0,
+        "deniedAfter": 8,
+        "observation": "SOC → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "HTTPS denied",
+      "source": "SOC",
+      "destination": "SRV1",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "IPS-HQ",
+        "acl": 194,
+        "addr": "10.13.50.10",
+        "deniedBefore": 8,
+        "deniedAfter": 23,
+        "observation": "SOC → https://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "HTTPS denied",
+      "source": "NMS",
+      "destination": "SRV3",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "IPS-HQ",
+        "acl": 196,
+        "addr": "10.13.60.10",
+        "deniedBefore": 0,
+        "deniedAfter": 8,
+        "observation": "NMS → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "HTTPS denied",
+      "source": "SIEM",
+      "destination": "SRV3",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "IPS-HQ",
+        "acl": 195,
+        "addr": "10.13.60.10",
+        "deniedBefore": 0,
+        "deniedAfter": 8,
+        "observation": "SIEM → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "HTTPS denied",
+      "source": "PC1",
+      "destination": "SIEM",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "addr": "10.13.95.10",
+        "deniedBefore": 73,
+        "deniedAfter": 81,
+        "observation": "PC1 → https://10.13.95.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "HTTPS denied",
+      "source": "PC4",
+      "destination": "NMS",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "R1",
+        "acl": 140,
+        "addr": "10.13.96.10",
+        "deniedBefore": 52,
+        "deniedAfter": 60,
+        "observation": "PC4 → https://10.13.96.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "HTTPS denied",
+      "source": "PC5",
+      "destination": "SIEM",
+      "expectation": "no allowed response and the source-specific ASA default deny counter rises",
+      "actual": {
+        "firewall": "FW-CHI",
+        "acl": "FINANCE",
+        "addr": "10.13.95.10",
+        "deniedBefore": 52,
+        "deniedAfter": 60,
+        "observation": "PC5 → https://10.13.95.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "HTTPS denied",
+      "source": "PC8",
+      "destination": "NMS",
+      "expectation": "no allowed response and the source-specific ASA default deny counter rises",
+      "actual": {
+        "firewall": "FW-DAL",
+        "acl": "OPERATIONS",
+        "addr": "10.13.96.10",
+        "deniedBefore": 40,
+        "deniedAfter": 48,
+        "observation": "PC8 → https://10.13.96.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "HTTP denied",
+      "source": "SOC",
+      "destination": "SIEM",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "IPS-HQ",
+        "acl": 194,
+        "addr": "10.13.95.10",
+        "deniedBefore": 32,
+        "deniedAfter": 40,
+        "observation": "SOC → http://10.13.95.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "HTTP denied",
+      "source": "SOC",
+      "destination": "NMS",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "IPS-HQ",
+        "acl": 194,
+        "addr": "10.13.96.10",
+        "deniedBefore": 40,
+        "deniedAfter": 55,
+        "observation": "SOC → http://10.13.96.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "SYSLOG delivery",
+      "source": "R1",
+      "destination": "SIEM",
+      "expectation": "configured UDP/514 plus a fresh configuration-mode exit on the receiver",
+      "actual": {
+        "transport": "UDP/514",
+        "sourceIP": "10.13.93.2",
+        "sink": "10.13.95.10",
+        "newConfigurationRecords": 1
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "SYSLOG delivery",
+      "source": "R2",
+      "destination": "SIEM",
+      "expectation": "configured UDP/514 plus a fresh configuration-mode exit on the receiver",
+      "actual": {
+        "transport": "UDP/514",
+        "sourceIP": "10.13.93.3",
+        "sink": "10.13.95.10",
+        "newConfigurationRecords": 1
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "SYSLOG delivery",
+      "source": "R5",
+      "destination": "SIEM",
+      "expectation": "configured UDP/514 plus a fresh configuration-mode exit on the receiver",
+      "actual": {
+        "transport": "UDP/514",
+        "sourceIP": "10.13.250.13",
+        "sink": "10.13.95.10",
+        "newConfigurationRecords": 1
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "SYSLOG delivery",
+      "source": "HUB-CHI",
+      "destination": "SIEM",
+      "expectation": "configured UDP/514 plus a fresh configuration-mode exit on the receiver",
+      "actual": {
+        "transport": "UDP/514",
+        "sourceIP": "10.13.91.4",
+        "sink": "10.13.95.10",
+        "newConfigurationRecords": 1
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "SYSLOG delivery",
+      "source": "HUB-DAL",
+      "destination": "SIEM",
+      "expectation": "configured UDP/514 plus a fresh configuration-mode exit on the receiver",
+      "actual": {
+        "transport": "UDP/514",
+        "sourceIP": "10.13.92.4",
+        "sink": "10.13.95.10",
+        "newConfigurationRecords": 1
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "SYSLOG delivery",
+      "source": "IPS-HQ",
+      "destination": "SIEM",
+      "expectation": "configured UDP/514 plus a fresh configuration-mode exit on the receiver",
+      "actual": {
+        "transport": "UDP/514",
+        "sourceIP": "10.13.95.1",
+        "sink": "10.13.95.10",
+        "newConfigurationRecords": 1
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "signature 2004",
+      "source": "HUB-CHI",
+      "destination": "SIEM",
+      "expectation": "each diagnostic echo is alerted and delivered after neighbor discovery",
+      "actual": {
+        "action": "A",
+        "bound": true,
+        "ingress": "GigabitEthernet0/0/0",
+        "target": "10.13.91.4",
+        "from": "R1",
+        "sent": 5,
+        "received": 5,
+        "freshAlerts": 5,
+        "attempts": [
+          {
+            "sent": 5,
+            "received": 5,
+            "freshAlerts": 5
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "signature 2004",
+      "source": "HUB-DAL",
+      "destination": "SIEM",
+      "expectation": "each diagnostic echo is alerted and delivered after neighbor discovery",
+      "actual": {
+        "action": "A",
+        "bound": true,
+        "ingress": "GigabitEthernet0/0/0",
+        "target": "10.13.92.4",
+        "from": "R1",
+        "sent": 5,
+        "received": 5,
+        "freshAlerts": 5,
+        "attempts": [
+          {
+            "sent": 5,
+            "received": 5,
+            "freshAlerts": 5
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "signature 2004",
+      "source": "IPS-HQ",
+      "destination": "SIEM",
+      "expectation": "each diagnostic echo is alerted and stopped",
+      "actual": {
+        "action": "AD",
+        "bound": true,
+        "ingress": "GigabitEthernet0/0/0",
+        "target": "10.13.250.14",
+        "from": "R5",
+        "sent": 5,
+        "received": 0,
+        "freshAlerts": 5,
+        "attempts": [
+          {
+            "sent": 5,
+            "received": 0,
+            "freshAlerts": 5
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-baseline",
+      "name": "collection gap",
+      "source": "SIEM",
+      "destination": "SOC",
+      "expectation": "deliberate receiver stop measured and repaired; all other checks stay up",
+      "actual": {
+        "sweeps": [
+          [
+            "2026-12-16T09:43:05.718Z",
+            67,
+            67,
+            "up"
+          ],
+          [
+            "2026-12-16T09:43:06.543Z",
+            66,
+            67,
+            "down"
+          ],
+          [
+            "2026-12-16T09:43:07.302Z",
+            67,
+            67,
+            "up"
+          ],
+          [
+            "2026-12-16T09:43:25.503Z",
+            67,
+            67,
+            "up"
+          ]
+        ],
+        "freshSensorAlerts": {
+          "HUB-CHI": 5,
+          "HUB-DAL": 5,
+          "IPS-HQ": 5
+        }
       },
       "pass": true
     },
@@ -3715,6 +4445,35 @@
         ],
         "isolatedR1Display": [
           "Active"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "core-fault",
+      "name": "central fault visibility",
+      "source": "SOC",
+      "destination": "R1",
+      "expectation": "expected link and exact-adjacency losses only; HTTPS services and log receiver remain enabled",
+      "actual": {
+        "time": "2026-12-16T09:44:37.316Z",
+        "observed": 67,
+        "affected": [
+          [
+            "R1",
+            "GigabitEthernet0/0 to SW1",
+            "down"
+          ],
+          [
+            "R1",
+            "GigabitEthernet0/1 to SW2",
+            "down"
+          ],
+          [
+            "R1",
+            "GigabitEthernet0/2 to SW3",
+            "down"
+          ]
         ]
       },
       "pass": true
@@ -4093,7 +4852,7 @@
         "acl": 110,
         "addr": "10.13.60.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "PC1 → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -4109,7 +4868,7 @@
         "acl": 120,
         "addr": "10.13.70.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "PC2 → https://10.13.70.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -4125,7 +4884,7 @@
         "acl": 130,
         "addr": "10.13.80.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "PC3 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -4141,7 +4900,7 @@
         "acl": 140,
         "addr": "10.13.50.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "PC4 → https://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -4173,7 +4932,7 @@
         "acl": 110,
         "addr": "10.13.50.10",
         "deniedBefore": 16,
-        "deniedAfter": 25,
+        "deniedAfter": 24,
         "observation": "PC1 → http://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -4189,7 +4948,7 @@
         "acl": 150,
         "addr": "10.13.51.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "SRV1 → https://10.13.51.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -4205,7 +4964,7 @@
         "acl": 170,
         "addr": "10.13.80.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "SRV4 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -4221,7 +4980,7 @@
         "acl": 152,
         "addr": "10.13.60.10",
         "deniedBefore": 0,
-        "deniedAfter": 9,
+        "deniedAfter": 8,
         "observation": "SRV6 → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -4236,8 +4995,8 @@
         "router": "R2",
         "acl": 152,
         "addr": "10.13.50.10",
-        "deniedBefore": 9,
-        "deniedAfter": 26,
+        "deniedBefore": 8,
+        "deniedAfter": 23,
         "observation": "SRV6 → https://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -4252,8 +5011,8 @@
         "firewall": "FW-CHI",
         "acl": "FINANCE",
         "addr": "10.13.80.10",
-        "deniedBefore": 52,
-        "deniedAfter": 61,
+        "deniedBefore": 64,
+        "deniedAfter": 72,
         "observation": "PC5 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -4285,7 +5044,7 @@
         "acl": 181,
         "addr": "10.13.60.10",
         "deniedBefore": 28,
-        "deniedAfter": 37,
+        "deniedAfter": 36,
         "observation": "LT1 → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -4300,8 +5059,8 @@
         "firewall": "FW-HQ",
         "acl": "PUBLIC",
         "addr": "198.51.100.10",
-        "deniedBefore": 78,
-        "deniedAfter": 87,
+        "deniedBefore": 76,
+        "deniedAfter": 84,
         "observation": "PC9 → https://198.51.100.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -4534,6 +5293,19 @@
     },
     {
       "phase": "restored",
+      "name": "central fault visibility",
+      "source": "SOC",
+      "destination": "recovered",
+      "expectation": "expected link and exact-adjacency losses only; HTTPS services and log receiver remain enabled",
+      "actual": {
+        "time": "2026-12-16T09:48:22.517Z",
+        "observed": 67,
+        "affected": []
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
       "name": "guest gateway",
       "source": "PC4",
       "destination": "10.13.40.1",
@@ -5169,8 +5941,8 @@
         "router": "R1",
         "acl": 110,
         "addr": "10.13.60.10",
-        "deniedBefore": 64,
-        "deniedAfter": 73,
+        "deniedBefore": 85,
+        "deniedAfter": 93,
         "observation": "PC1 → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -5185,8 +5957,8 @@
         "router": "R1",
         "acl": 120,
         "addr": "10.13.70.10",
-        "deniedBefore": 63,
-        "deniedAfter": 72,
+        "deniedBefore": 57,
+        "deniedAfter": 65,
         "observation": "PC2 → https://10.13.70.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -5201,8 +5973,8 @@
         "router": "R1",
         "acl": 130,
         "addr": "10.13.80.10",
-        "deniedBefore": 44,
-        "deniedAfter": 53,
+        "deniedBefore": 56,
+        "deniedAfter": 64,
         "observation": "PC3 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -5217,8 +5989,8 @@
         "router": "R1",
         "acl": 140,
         "addr": "10.13.50.10",
-        "deniedBefore": 41,
-        "deniedAfter": 50,
+        "deniedBefore": 64,
+        "deniedAfter": 72,
         "observation": "PC4 → https://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -5233,8 +6005,8 @@
         "router": "R1",
         "acl": 110,
         "addr": "10.13.20.11",
-        "deniedBefore": 76,
-        "deniedAfter": 80,
+        "deniedBefore": 97,
+        "deniedAfter": 101,
         "observation": "PC1 → 10.13.20.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),"
       },
       "pass": true
@@ -5249,8 +6021,8 @@
         "router": "R1",
         "acl": 110,
         "addr": "10.13.50.10",
-        "deniedBefore": 80,
-        "deniedAfter": 89,
+        "deniedBefore": 101,
+        "deniedAfter": 109,
         "observation": "PC1 → http://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -5266,7 +6038,7 @@
         "acl": 150,
         "addr": "10.13.51.10",
         "deniedBefore": 24,
-        "deniedAfter": 33,
+        "deniedAfter": 32,
         "observation": "SRV1 → https://10.13.51.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -5282,7 +6054,7 @@
         "acl": 170,
         "addr": "10.13.80.10",
         "deniedBefore": 24,
-        "deniedAfter": 33,
+        "deniedAfter": 32,
         "observation": "SRV4 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -5297,8 +6069,8 @@
         "router": "R1",
         "acl": 152,
         "addr": "10.13.60.10",
-        "deniedBefore": 96,
-        "deniedAfter": 105,
+        "deniedBefore": 93,
+        "deniedAfter": 101,
         "observation": "SRV6 → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -5313,8 +6085,8 @@
         "router": "R1",
         "acl": 152,
         "addr": "10.13.50.10",
-        "deniedBefore": 105,
-        "deniedAfter": 122,
+        "deniedBefore": 101,
+        "deniedAfter": 116,
         "observation": "SRV6 → https://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -5329,8 +6101,8 @@
         "firewall": "FW-CHI",
         "acl": "FINANCE",
         "addr": "10.13.80.10",
-        "deniedBefore": 64,
-        "deniedAfter": 73,
+        "deniedBefore": 76,
+        "deniedAfter": 84,
         "observation": "PC5 → https://10.13.80.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -5362,7 +6134,7 @@
         "acl": 181,
         "addr": "10.13.60.10",
         "deniedBefore": 40,
-        "deniedAfter": 49,
+        "deniedAfter": 48,
         "observation": "LT1 → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -5377,8 +6149,8 @@
         "firewall": "FW-HQ",
         "acl": "PUBLIC",
         "addr": "198.51.100.10",
-        "deniedBefore": 90,
-        "deniedAfter": 99,
+        "deniedBefore": 88,
+        "deniedAfter": 96,
         "observation": "PC9 → https://198.51.100.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
       },
       "pass": true
@@ -5390,18 +6162,19 @@
       "destination": "logical workspace",
       "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
       "actual": {
-        "devices": 39,
-        "links": 47,
+        "devices": 44,
+        "links": 52,
         "implicitPowerDevices": 3,
         "ignoredPowerObjects": [
           "Power Distribution Device0",
           "Power Distribution Device1",
           "Power Distribution Device2"
         ],
-        "matchedPortPairs": 47,
+        "matchedPortPairs": 52,
         "addressDifferences": [],
         "unnumbered": [
           "R6:GigabitEthernet0/1",
+          "IPS-HQ:GigabitEthernet0/0/2",
           "R1:GigabitEthernet0/0",
           "R1:GigabitEthernet0/1",
           "R1:GigabitEthernet0/2",
@@ -5422,16 +6195,21 @@
       "expectation": "default deny counters remain stable across an idle time advance, HSRP separately classified",
       "actual": {
         "start": {
-          "FW-CHI/FINANCE": 76,
+          "FW-CHI/FINANCE": 88,
           "FW-CHI/OPERATIONS": 20,
           "FW-CHI/VPN": 0,
           "FW-DAL/FINANCE": 36,
-          "FW-DAL/OPERATIONS": 40,
+          "FW-DAL/OPERATIONS": 52,
           "FW-DAL/VPN": 0,
-          "FW-HQ/PUBLIC": 102,
+          "FW-HQ/PUBLIC": 100,
           "FW-HQ/CORE": 0,
           "R5/199": 0,
           "R5/101": 0,
+          "IPS-HQ/171": 0,
+          "IPS-HQ/172": 0,
+          "IPS-HQ/194": 64,
+          "IPS-HQ/195": 12,
+          "IPS-HQ/196": 12,
           "R1/191": 0,
           "R1/192": 0,
           "R1/193": 0,
@@ -5439,16 +6217,21 @@
           "R6/102": 0
         },
         "end": {
-          "FW-CHI/FINANCE": 76,
+          "FW-CHI/FINANCE": 88,
           "FW-CHI/OPERATIONS": 20,
           "FW-CHI/VPN": 0,
           "FW-DAL/FINANCE": 36,
-          "FW-DAL/OPERATIONS": 40,
+          "FW-DAL/OPERATIONS": 52,
           "FW-DAL/VPN": 0,
-          "FW-HQ/PUBLIC": 102,
+          "FW-HQ/PUBLIC": 100,
           "FW-HQ/CORE": 0,
           "R5/199": 0,
           "R5/101": 0,
+          "IPS-HQ/171": 0,
+          "IPS-HQ/172": 0,
+          "IPS-HQ/194": 64,
+          "IPS-HQ/195": 12,
+          "IPS-HQ/196": 12,
           "R1/191": 0,
           "R1/192": 0,
           "R1/193": 0,
@@ -5653,6 +6436,65 @@
           ]
         ],
         "leaks": []
+      },
+      "pass": true
+    },
+    {
+      "phase": "isp-a-down",
+      "name": "central fault visibility",
+      "source": "SOC",
+      "destination": "ISP-A",
+      "expectation": "expected link and exact-adjacency losses only; HTTPS services and log receiver remain enabled",
+      "actual": {
+        "time": "2026-12-16T09:51:24.680Z",
+        "observed": 67,
+        "affected": [
+          [
+            "CE-HQ",
+            "GigabitEthernet0/1 to ISP-A",
+            "down"
+          ],
+          [
+            "CE-CHI",
+            "GigabitEthernet0/1 to ISP-A",
+            "down"
+          ],
+          [
+            "CE-DAL",
+            "GigabitEthernet0/1 to ISP-A",
+            "down"
+          ],
+          [
+            "R6",
+            "GigabitEthernet0/0 to ISP-A",
+            "down"
+          ],
+          [
+            "CE-HQ",
+            "OSPF 13",
+            "down"
+          ],
+          [
+            "ISP-A",
+            "OSPF 13",
+            "down"
+          ],
+          [
+            "CE-CHI",
+            "OSPF 13",
+            "down"
+          ],
+          [
+            "CE-DAL",
+            "OSPF 13",
+            "down"
+          ],
+          [
+            "R6",
+            "OSPF 13",
+            "down"
+          ]
+        ]
       },
       "pass": true
     },
@@ -6420,6 +7262,19 @@
     },
     {
       "phase": "isp-a-down-restored",
+      "name": "central fault visibility",
+      "source": "SOC",
+      "destination": "recovered",
+      "expectation": "expected link and exact-adjacency losses only; HTTPS services and log receiver remain enabled",
+      "actual": {
+        "time": "2026-12-16T09:55:29.095Z",
+        "observed": 67,
+        "affected": []
+      },
+      "pass": true
+    },
+    {
+      "phase": "isp-a-down-restored",
       "name": "HTTPS marker",
       "source": "PC5",
       "destination": "SRV1",
@@ -6652,6 +7507,65 @@
           ]
         ],
         "leaks": []
+      },
+      "pass": true
+    },
+    {
+      "phase": "isp-b-down",
+      "name": "central fault visibility",
+      "source": "SOC",
+      "destination": "ISP-B",
+      "expectation": "expected link and exact-adjacency losses only; HTTPS services and log receiver remain enabled",
+      "actual": {
+        "time": "2026-12-16T09:55:39.675Z",
+        "observed": 67,
+        "affected": [
+          [
+            "CE-HQ",
+            "GigabitEthernet0/2 to ISP-B",
+            "down"
+          ],
+          [
+            "CE-CHI",
+            "GigabitEthernet0/2 to ISP-B",
+            "down"
+          ],
+          [
+            "CE-DAL",
+            "GigabitEthernet0/2 to ISP-B",
+            "down"
+          ],
+          [
+            "R6",
+            "GigabitEthernet0/2 to ISP-B",
+            "down"
+          ],
+          [
+            "CE-HQ",
+            "OSPF 13",
+            "down"
+          ],
+          [
+            "CE-CHI",
+            "OSPF 13",
+            "down"
+          ],
+          [
+            "CE-DAL",
+            "OSPF 13",
+            "down"
+          ],
+          [
+            "R6",
+            "OSPF 13",
+            "down"
+          ],
+          [
+            "ISP-B",
+            "OSPF 13",
+            "down"
+          ]
+        ]
       },
       "pass": true
     },
@@ -7419,6 +8333,19 @@
     },
     {
       "phase": "isp-b-down-restored",
+      "name": "central fault visibility",
+      "source": "SOC",
+      "destination": "recovered",
+      "expectation": "expected link and exact-adjacency losses only; HTTPS services and log receiver remain enabled",
+      "actual": {
+        "time": "2026-12-16T09:59:43.989Z",
+        "observed": 67,
+        "affected": []
+      },
+      "pass": true
+    },
+    {
+      "phase": "isp-b-down-restored",
       "name": "HTTPS marker",
       "source": "PC5",
       "destination": "SRV1",
@@ -7667,7 +8594,7 @@
       "actual": {
         "provider": "ISP-B",
         "peer": "203.0.113.6",
-        "ike": "QM_IDLE",
+        "ike": "not displayed",
         "activeSelectorsMatch": true,
         "senderEncrypted": 20,
         "providerESP": 20,
@@ -7733,7 +8660,7 @@
       "actual": {
         "provider": "ISP-B",
         "peer": "203.0.113.18",
-        "ike": "QM_IDLE",
+        "ike": "not displayed",
         "activeSelectorsMatch": true,
         "senderEncrypted": 12,
         "providerESP": 12,
@@ -8596,7 +9523,7 @@
       "actual": {
         "provider": "ISP-A",
         "peer": "203.0.113.6",
-        "ike": "QM_IDLE",
+        "ike": "not displayed",
         "activeSelectorsMatch": true,
         "senderEncrypted": 20,
         "providerESP": 20,
@@ -8662,7 +9589,7 @@
       "actual": {
         "provider": "ISP-A",
         "peer": "203.0.113.18",
-        "ike": "QM_IDLE",
+        "ike": "not displayed",
         "activeSelectorsMatch": true,
         "senderEncrypted": 12,
         "providerESP": 12,
@@ -9936,6 +10863,17 @@
     {
       "phase": "restored",
       "name": "persist IOS",
+      "source": "IPS-HQ",
+      "destination": "startup-config",
+      "expectation": "write memory completed with [OK]",
+      "actual": {
+        "confirmation": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "persist IOS",
       "source": "HUB-CHI",
       "destination": "startup-config",
       "expectation": "write memory completed with [OK]",
@@ -9948,6 +10886,17 @@
       "phase": "restored",
       "name": "persist IOS",
       "source": "HUB-DAL",
+      "destination": "startup-config",
+      "expectation": "write memory completed with [OK]",
+      "actual": {
+        "confirmation": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "persist IOS",
+      "source": "SW7",
       "destination": "startup-config",
       "expectation": "write memory completed with [OK]",
       "actual": {
@@ -10017,15 +10966,15 @@
       "destination": "logical canvas",
       "expectation": "the exact editable notes, layer map and project story survive save/reopen",
       "actual": {
-        "devices": 39,
-        "links": 47,
+        "devices": 44,
+        "links": 52,
         "implicitPowerDevices": 3,
         "ignoredPowerObjects": [
           "Power Distribution Device0",
           "Power Distribution Device1",
           "Power Distribution Device2"
         ],
-        "matchedNotes": 44,
+        "matchedNotes": 50,
         "projectDescription": true
       },
       "pass": true
@@ -10250,18 +11199,19 @@
       "destination": "logical workspace",
       "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
       "actual": {
-        "devices": 39,
-        "links": 47,
+        "devices": 44,
+        "links": 52,
         "implicitPowerDevices": 3,
         "ignoredPowerObjects": [
           "Power Distribution Device0",
           "Power Distribution Device1",
           "Power Distribution Device2"
         ],
-        "matchedPortPairs": 47,
+        "matchedPortPairs": 52,
         "addressDifferences": [],
         "unnumbered": [
           "R6:GigabitEthernet0/1",
+          "IPS-HQ:GigabitEthernet0/0/2",
           "R1:GigabitEthernet0/0",
           "R1:GigabitEthernet0/1",
           "R1:GigabitEthernet0/2",
@@ -10305,47 +11255,47 @@
           [
             "GigabitEthernet0/2.50",
             "150",
-            15
+            16
           ],
           [
             "GigabitEthernet0/2.51",
             "151",
-            15
+            16
           ],
           [
             "GigabitEthernet0/2.52",
             "152",
-            6
+            7
           ],
           [
             "GigabitEthernet0/1.60",
             "160",
-            5
+            6
           ],
           [
             "GigabitEthernet0/1.70",
             "170",
-            5
+            6
           ],
           [
             "GigabitEthernet0/1.80",
             "180",
-            5
+            6
           ],
           [
             "GigabitEthernet0/2.91",
             "191",
-            8
+            9
           ],
           [
             "GigabitEthernet0/2.92",
             "192",
-            8
+            9
           ],
           [
             "GigabitEthernet0/2.93",
             "193",
-            11
+            17
           ]
         ],
         "exact": true
@@ -10383,47 +11333,47 @@
           [
             "GigabitEthernet0/2.50",
             "150",
-            15
+            16
           ],
           [
             "GigabitEthernet0/2.51",
             "151",
-            15
+            16
           ],
           [
             "GigabitEthernet0/2.52",
             "152",
-            6
+            7
           ],
           [
             "GigabitEthernet0/1.60",
             "160",
-            5
+            6
           ],
           [
             "GigabitEthernet0/1.70",
             "170",
-            5
+            6
           ],
           [
             "GigabitEthernet0/1.80",
             "180",
-            5
+            6
           ],
           [
             "GigabitEthernet0/2.91",
             "191",
-            8
+            9
           ],
           [
             "GigabitEthernet0/2.92",
             "192",
-            8
+            9
           ],
           [
             "GigabitEthernet0/2.93",
             "193",
-            11
+            17
           ]
         ],
         "exact": true
@@ -10441,7 +11391,7 @@
           [
             "GigabitEthernet0/0",
             "101",
-            10
+            9
           ],
           [
             "GigabitEthernet0/1",
@@ -10485,6 +11435,44 @@
             "GigabitEthernet0/1.83",
             "183",
             3
+          ]
+        ],
+        "exact": true
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "inbound filtering",
+      "source": "IPS-HQ",
+      "destination": "routed interfaces",
+      "expectation": "every ACL rule, order and binding matches the rendered commands, including explicit default deny",
+      "actual": {
+        "bindings": [
+          [
+            "GigabitEthernet0/0/0",
+            "171",
+            10
+          ],
+          [
+            "GigabitEthernet0/0/1",
+            "172",
+            20
+          ],
+          [
+            "GigabitEthernet0/0/2.94",
+            "194",
+            4
+          ],
+          [
+            "GigabitEthernet0/0/2.95",
+            "195",
+            4
+          ],
+          [
+            "GigabitEthernet0/0/2.96",
+            "196",
+            10
           ]
         ],
         "exact": true
@@ -10691,6 +11679,33 @@
               81,
               82,
               83
+            ]
+          ]
+        ],
+        "closed": 22,
+        "vty": 2
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "switch boundary",
+      "source": "SW7",
+      "destination": "segmentation",
+      "expectation": "single MAC, BPDU guard and no CDP on access ports; exact VLAN lists on trunks, unused ports shut, VTY off",
+      "actual": {
+        "secured": [
+          94,
+          95,
+          96
+        ],
+        "trunks": [
+          [
+            "GigabitEthernet0/1",
+            [
+              94,
+              95,
+              96
             ]
           ]
         ],
@@ -10993,6 +12008,41 @@
       "actual": [
         [
           "10.13.50.10/32",
+          "10.13.250.14",
+          1
+        ],
+        [
+          "10.13.51.10/32",
+          "10.13.250.14",
+          1
+        ],
+        [
+          "10.13.52.10/32",
+          "10.13.250.14",
+          1
+        ],
+        [
+          "10.13.95.10/32",
+          "10.13.250.14",
+          1
+        ],
+        [
+          "192.0.2.0/24",
+          "10.13.250.9",
+          1
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "static forwarding",
+      "source": "IPS-HQ",
+      "destination": "routed prefixes",
+      "expectation": "only intended destination prefixes and next hops present",
+      "actual": [
+        [
+          "10.13.50.10/32",
           "10.13.93.1",
           1
         ],
@@ -11007,8 +12057,23 @@
           1
         ],
         [
+          "10.13.60.10/32",
+          "10.13.93.1",
+          1
+        ],
+        [
+          "10.13.70.10/32",
+          "10.13.93.1",
+          1
+        ],
+        [
+          "10.13.80.10/32",
+          "10.13.93.1",
+          1
+        ],
+        [
           "192.0.2.0/24",
-          "10.13.250.9",
+          "10.13.250.13",
           1
         ]
       ],
@@ -11038,6 +12103,11 @@
         ],
         [
           "10.13.51.10/32",
+          "10.13.91.1",
+          1
+        ],
+        [
+          "10.13.95.10/32",
           "10.13.91.1",
           1
         ],
@@ -11077,6 +12147,11 @@
           1
         ],
         [
+          "10.13.95.10/32",
+          "10.13.92.1",
+          1
+        ],
+        [
           "203.0.113.22/32",
           "203.0.113.9",
           1
@@ -11109,6 +12184,16 @@
         [
           "10.13.22.0/24",
           "10.13.92.4",
+          1
+        ],
+        [
+          "10.13.95.10/32",
+          "10.13.93.4",
+          1
+        ],
+        [
+          "10.13.96.10/32",
+          "10.13.93.4",
           1
         ],
         [
@@ -11154,6 +12239,16 @@
         [
           "10.13.22.0/24",
           "10.13.92.4",
+          1
+        ],
+        [
+          "10.13.95.10/32",
+          "10.13.93.4",
+          1
+        ],
+        [
+          "10.13.96.10/32",
+          "10.13.93.4",
           1
         ],
         [
@@ -12863,6 +13958,11 @@
           "FW-HQ/CORE": 0,
           "R5/199": 0,
           "R5/101": 0,
+          "IPS-HQ/171": 0,
+          "IPS-HQ/172": 0,
+          "IPS-HQ/194": 0,
+          "IPS-HQ/195": 0,
+          "IPS-HQ/196": 0,
           "R1/191": 0,
           "R1/192": 0,
           "R1/193": 0,
@@ -12880,6 +13980,11 @@
           "FW-HQ/CORE": 0,
           "R5/199": 0,
           "R5/101": 0,
+          "IPS-HQ/171": 0,
+          "IPS-HQ/172": 0,
+          "IPS-HQ/194": 0,
+          "IPS-HQ/195": 0,
+          "IPS-HQ/196": 0,
           "R1/191": 0,
           "R1/192": 0,
           "R1/193": 0,
@@ -13002,8 +14107,8 @@
           [
             "FastEthernet0/23",
             93,
-            "R5",
-            "GigabitEthernet0/0"
+            "IPS-HQ",
+            "GigabitEthernet0/0/1"
           ]
         ],
         "mode": "SecureSticky",
@@ -13125,12 +14230,45 @@
     },
     {
       "phase": "reopened",
+      "name": "enrolled access ports",
+      "source": "SW7",
+      "destination": "verified cabled peers",
+      "expectation": "each sticky address matches its original physical peer and VLAN; one permitted address, no violations, shutdown on mismatch",
+      "actual": {
+        "verifiedPeers": [
+          [
+            "FastEthernet0/1",
+            94,
+            "SOC",
+            "FastEthernet0"
+          ],
+          [
+            "FastEthernet0/2",
+            95,
+            "SIEM",
+            "FastEthernet0"
+          ],
+          [
+            "FastEthernet0/3",
+            96,
+            "NMS",
+            "FastEthernet0"
+          ]
+        ],
+        "mode": "SecureSticky",
+        "violationAction": "Shutdown",
+        "mismatches": []
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
       "name": "unused physical ports",
       "source": "routers, switches and firewalls",
       "destination": "uncabled network ports",
       "expectation": "all unused data and ASA management interfaces administratively down, not merely disconnected",
       "actual": {
-        "closed": 214,
+        "closed": 236,
         "byDevice": {
           "SW1": 20,
           "SW2": 21,
@@ -13138,6 +14276,7 @@
           "SW4": 22,
           "SW5": 22,
           "SW6": 22,
+          "SW7": 22,
           "CE-HQ": 21,
           "ISP-A": 22,
           "ISP-B": 22,
@@ -13151,6 +14290,499 @@
           "HUB-DAL": 1
         },
         "openSpares": []
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "SOC service isolation",
+      "source": "SIEM",
+      "destination": "server services",
+      "expectation": "only measured service endpoints available",
+      "actual": {
+        "enabled": [
+          "HttpsServer",
+          "SyslogServer"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "SOC service isolation",
+      "source": "NMS",
+      "destination": "server services",
+      "expectation": "only measured service endpoints available",
+      "actual": {
+        "enabled": [
+          "HttpsServer"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "HTTPS marker",
+      "source": "SOC",
+      "destination": "SIEM",
+      "expectation": "received northstar-siem",
+      "actual": {
+        "url": "https://10.13.95.10",
+        "marker": "northstar-siem",
+        "bytes": 317
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "HTTPS marker",
+      "source": "SOC",
+      "destination": "NMS",
+      "expectation": "received northstar-nms",
+      "actual": {
+        "url": "https://10.13.96.10",
+        "marker": "northstar-nms",
+        "bytes": 336
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "network probe",
+      "source": "NMS",
+      "destination": "SIEM",
+      "expectation": "received all four monitored echoes after neighbor discovery",
+      "actual": {
+        "addr": "10.13.95.10",
+        "attempts": 1,
+        "final": "NMS → 10.13.95.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "network probe",
+      "source": "NMS",
+      "destination": "SRV1",
+      "expectation": "received all four monitored echoes after neighbor discovery",
+      "actual": {
+        "addr": "10.13.50.10",
+        "attempts": 1,
+        "final": "NMS → 10.13.50.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "network probe",
+      "source": "NMS",
+      "destination": "SRV2",
+      "expectation": "received all four monitored echoes after neighbor discovery",
+      "actual": {
+        "addr": "10.13.51.10",
+        "attempts": 1,
+        "final": "NMS → 10.13.51.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "network probe",
+      "source": "NMS",
+      "destination": "SRV3",
+      "expectation": "received all four monitored echoes after neighbor discovery",
+      "actual": {
+        "addr": "10.13.60.10",
+        "attempts": 1,
+        "final": "NMS → 10.13.60.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "network probe",
+      "source": "NMS",
+      "destination": "SRV4",
+      "expectation": "received all four monitored echoes after neighbor discovery",
+      "actual": {
+        "addr": "10.13.70.10",
+        "attempts": 1,
+        "final": "NMS → 10.13.70.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "network probe",
+      "source": "NMS",
+      "destination": "SRV5",
+      "expectation": "received all four monitored echoes after neighbor discovery",
+      "actual": {
+        "addr": "10.13.80.10",
+        "attempts": 1,
+        "final": "NMS → 10.13.80.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "network probe",
+      "source": "NMS",
+      "destination": "SRV6",
+      "expectation": "received all four monitored echoes after neighbor discovery",
+      "actual": {
+        "addr": "10.13.52.10",
+        "attempts": 1,
+        "final": "NMS → 10.13.52.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "HTTPS denied",
+      "source": "SOC",
+      "destination": "SRV3",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "IPS-HQ",
+        "acl": 194,
+        "addr": "10.13.60.10",
+        "deniedBefore": 0,
+        "deniedAfter": 9,
+        "observation": "SOC → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "HTTPS denied",
+      "source": "SOC",
+      "destination": "SRV1",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "IPS-HQ",
+        "acl": 194,
+        "addr": "10.13.50.10",
+        "deniedBefore": 9,
+        "deniedAfter": 26,
+        "observation": "SOC → https://10.13.50.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "HTTPS denied",
+      "source": "NMS",
+      "destination": "SRV3",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "IPS-HQ",
+        "acl": 196,
+        "addr": "10.13.60.10",
+        "deniedBefore": 0,
+        "deniedAfter": 9,
+        "observation": "NMS → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "HTTPS denied",
+      "source": "SIEM",
+      "destination": "SRV3",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "IPS-HQ",
+        "acl": 195,
+        "addr": "10.13.60.10",
+        "deniedBefore": 0,
+        "deniedAfter": 9,
+        "observation": "SIEM → https://10.13.60.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "HTTPS denied",
+      "source": "PC1",
+      "destination": "SIEM",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "R1",
+        "acl": 110,
+        "addr": "10.13.95.10",
+        "deniedBefore": 74,
+        "deniedAfter": 83,
+        "observation": "PC1 → https://10.13.95.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "HTTPS denied",
+      "source": "PC4",
+      "destination": "NMS",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "R1",
+        "acl": 140,
+        "addr": "10.13.96.10",
+        "deniedBefore": 54,
+        "deniedAfter": 63,
+        "observation": "PC4 → https://10.13.96.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "HTTPS denied",
+      "source": "PC5",
+      "destination": "SIEM",
+      "expectation": "no allowed response and the source-specific ASA default deny counter rises",
+      "actual": {
+        "firewall": "FW-CHI",
+        "acl": "FINANCE",
+        "addr": "10.13.95.10",
+        "deniedBefore": 52,
+        "deniedAfter": 61,
+        "observation": "PC5 → https://10.13.95.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "HTTPS denied",
+      "source": "PC8",
+      "destination": "NMS",
+      "expectation": "no allowed response and the source-specific ASA default deny counter rises",
+      "actual": {
+        "firewall": "FW-DAL",
+        "acl": "OPERATIONS",
+        "addr": "10.13.96.10",
+        "deniedBefore": 40,
+        "deniedAfter": 49,
+        "observation": "PC8 → https://10.13.96.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "HTTP denied",
+      "source": "SOC",
+      "destination": "SIEM",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "IPS-HQ",
+        "acl": 194,
+        "addr": "10.13.95.10",
+        "deniedBefore": 33,
+        "deniedAfter": 42,
+        "observation": "SOC → http://10.13.95.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "HTTP denied",
+      "source": "SOC",
+      "destination": "NMS",
+      "expectation": "no permitted response; inbound deny counter rises on this source path",
+      "actual": {
+        "router": "IPS-HQ",
+        "acl": 194,
+        "addr": "10.13.96.10",
+        "deniedBefore": 42,
+        "deniedAfter": 59,
+        "observation": "SOC → http://10.13.96.10: no answer within 8s (right IP/DNS? HTTP on at the server? is there a route?)."
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "SYSLOG delivery",
+      "source": "R1",
+      "destination": "SIEM",
+      "expectation": "configured UDP/514 plus a fresh configuration-mode exit on the receiver",
+      "actual": {
+        "transport": "UDP/514",
+        "sourceIP": "10.13.93.2",
+        "sink": "10.13.95.10",
+        "newConfigurationRecords": 1
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "SYSLOG delivery",
+      "source": "R2",
+      "destination": "SIEM",
+      "expectation": "configured UDP/514 plus a fresh configuration-mode exit on the receiver",
+      "actual": {
+        "transport": "UDP/514",
+        "sourceIP": "10.13.93.3",
+        "sink": "10.13.95.10",
+        "newConfigurationRecords": 1
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "SYSLOG delivery",
+      "source": "R5",
+      "destination": "SIEM",
+      "expectation": "configured UDP/514 plus a fresh configuration-mode exit on the receiver",
+      "actual": {
+        "transport": "UDP/514",
+        "sourceIP": "10.13.250.13",
+        "sink": "10.13.95.10",
+        "newConfigurationRecords": 1
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "SYSLOG delivery",
+      "source": "HUB-CHI",
+      "destination": "SIEM",
+      "expectation": "configured UDP/514 plus a fresh configuration-mode exit on the receiver",
+      "actual": {
+        "transport": "UDP/514",
+        "sourceIP": "10.13.91.4",
+        "sink": "10.13.95.10",
+        "newConfigurationRecords": 1
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "SYSLOG delivery",
+      "source": "HUB-DAL",
+      "destination": "SIEM",
+      "expectation": "configured UDP/514 plus a fresh configuration-mode exit on the receiver",
+      "actual": {
+        "transport": "UDP/514",
+        "sourceIP": "10.13.92.4",
+        "sink": "10.13.95.10",
+        "newConfigurationRecords": 1
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "SYSLOG delivery",
+      "source": "IPS-HQ",
+      "destination": "SIEM",
+      "expectation": "configured UDP/514 plus a fresh configuration-mode exit on the receiver",
+      "actual": {
+        "transport": "UDP/514",
+        "sourceIP": "10.13.95.1",
+        "sink": "10.13.95.10",
+        "newConfigurationRecords": 1
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "signature 2004",
+      "source": "HUB-CHI",
+      "destination": "SIEM",
+      "expectation": "each diagnostic echo is alerted and delivered after neighbor discovery",
+      "actual": {
+        "action": "A",
+        "bound": true,
+        "ingress": "GigabitEthernet0/0/0",
+        "target": "10.13.91.4",
+        "from": "R1",
+        "sent": 5,
+        "received": 5,
+        "freshAlerts": 5,
+        "attempts": [
+          {
+            "sent": 5,
+            "received": 4,
+            "freshAlerts": 5
+          },
+          {
+            "sent": 5,
+            "received": 5,
+            "freshAlerts": 5
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "signature 2004",
+      "source": "HUB-DAL",
+      "destination": "SIEM",
+      "expectation": "each diagnostic echo is alerted and delivered after neighbor discovery",
+      "actual": {
+        "action": "A",
+        "bound": true,
+        "ingress": "GigabitEthernet0/0/0",
+        "target": "10.13.92.4",
+        "from": "R1",
+        "sent": 5,
+        "received": 5,
+        "freshAlerts": 5,
+        "attempts": [
+          {
+            "sent": 5,
+            "received": 4,
+            "freshAlerts": 5
+          },
+          {
+            "sent": 5,
+            "received": 5,
+            "freshAlerts": 5
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "signature 2004",
+      "source": "IPS-HQ",
+      "destination": "SIEM",
+      "expectation": "each diagnostic echo is alerted and stopped",
+      "actual": {
+        "action": "AD",
+        "bound": true,
+        "ingress": "GigabitEthernet0/0/0",
+        "target": "10.13.250.14",
+        "from": "R5",
+        "sent": 5,
+        "received": 0,
+        "freshAlerts": 5,
+        "attempts": [
+          {
+            "sent": 5,
+            "received": 0,
+            "freshAlerts": 5
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "soc-reopened",
+      "name": "collector after restart",
+      "source": "PTBuilder",
+      "destination": "SOC",
+      "expectation": "The saved file restored all service flags and delivered new sensor alerts without recommissioning.",
+      "actual": {
+        "monitored": 67,
+        "freshAlerts": 25,
+        "senders": [
+          "HUB-CHI",
+          "HUB-DAL",
+          "IPS-HQ",
+          "R1",
+          "R2",
+          "R5"
+        ]
       },
       "pass": true
     }

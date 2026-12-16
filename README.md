@@ -1,10 +1,12 @@
-# Northstar | Two carriers, two site VPNs and three firewalls
+# Northstar | Branch access and security operations
 
-**Payroll closes at 17:00 and the primary carrier fails.** Chicago needs the ledger. Dallas is clearing stock exceptions. Two employees work from home, and a visitor needs help enrolling a device. Keep the branches online without opening a direct path to a private server.
+**Payroll closes at 17:00. ISP-A fails and three sensors report the same signature.** Chicago needs the ledger. Dallas is clearing stock exceptions. Two employees work from home, and a visitor needs enrollment help. Keep the branches online, then work the SOC queue: did any sensor actually block a packet? Would anyone notice if the log receiver stopped?
 
 Open [lab.pkt](lab.pkt) in Packet Tracer for the network exercise. Run `make verify` on Linux for real TLS, identity, workload, data and containment checks. Both use [the same intent](intent.json), but Linux traffic does **not** run through the simulator. The simulated sites, public addresses, identities and reports are synthetic.
 
-![Northstar: branch ASAs, two routed carriers, separate IPsec hubs, remote access firewall, screened DMZ and private services](evidence/topology.png)
+![Northstar: two routed carriers, branch VPN hubs with IDS, screened DMZ, inline IPS and three isolated security operations networks](evidence/topology.png)
+
+[Start the SOC drill](#security-operations-drill) · [Recorded analyst desk](evidence/soc.svg) · [Packet Tracer checks](evidence/results.json) · [Replay offline](#rebuild-and-verify-offline)
 
 **Lab only.** The `.pkt` contains disposable training keys. Packet Tracer's ISR4331 accepts IKEv1 with AES-256, SHA-1, DH group 5 and ESP with PFS group 5. It rejected the stronger SHA-256 and group 14 options in this build. Never export this crypto profile or reuse these keys. Use an approved modern IKEv2 profile, authenticated peers, managed key rotation and tested failover on actual equipment.
 
@@ -27,6 +29,8 @@ Open [lab.pkt](lab.pkt) in Packet Tracer for the network exercise. Run `make ver
 | Remote · SW6, R6 | LT1 · `192.0.2.11/32` | LT2 · `192.0.2.75/32` | Denied | Either published edge; hardware-key MFA and a five-minute authentication window |
 | Visitor PC9 · `192.0.2.139` | Denied | Denied | Denied | Public help only |
 | Local guest PC4 · VLAN 40 | Denied | Denied | Denied | Its own gateway responds to ping |
+| SOC analyst · VLAN 94 | Denied | Denied | Denied | HTTPS to the SIEM and NMS runbooks, not the business applications |
+| Collector and monitor · VLANs 95 and 96 | Denied | Denied | Denied | UDP log intake on SIEM; NMS can send diagnostic echoes, not read reports |
 
 A site is a constraint, not an identity. Both edges require the direct TCP peer to match the signed `site` and the application's source list. The issuer, role, scope, device certificate, token binding, compliance and revocation checks still apply. The two `/32` addresses model **stable, dedicated remote egress**, not unrestricted roaming. Shared household NAT or a changing public IP needs a different managed access design, not a wider allowlist. There is no site-wide remote VPN.
 
@@ -41,7 +45,9 @@ A site is a constraint, not an identity. Both edges require the direct TCP peer 
 | Branch users | SW4 / SW5 F0/1–2 → PCs, F0/23–24 → local ASA G1/1–2 | Finance and Operations have separate routed interfaces, each `.1` on its VLAN. G1/3 faces the local VPN router. |
 | Chicago IPsec | FW-CHI → R3 → CE-CHI; CE-HQ → HUB-CHI → SW3 F0/21 | `203.0.113.18` ↔ `203.0.113.6`; dedicated HQ handoff `10.13.91.4/29` |
 | Dallas IPsec | FW-DAL → R4 → CE-DAL; CE-HQ → HUB-DAL → SW3 F0/22 | `203.0.113.22` ↔ `203.0.113.10`; dedicated HQ handoff `10.13.92.4/29` |
-| Public perimeter | CE-HQ F0/1 → FW-HQ G1/2; FW-HQ G1/1 → R5 G0/1; R5 G0/0 → SW3 F0/23 | FW-HQ checks the client and public address before NAT. R5 repeats the check, translates and sends only the three service hosts to the HSRP gateway `10.13.93.1` from `10.13.93.4/29`. |
+| Public perimeter | CE-HQ F0/1 → FW-HQ G1/2; FW-HQ G1/1 → R5 G0/1; R5 G0/0 → IPS-HQ G0/0/0 | FW-HQ filters before translation. R5 forwards translated services over `10.13.250.12/30` (`.13` → `.14`); no direct core cable. |
+| Inline inspection | IPS-HQ G0/0/1 → SW3 F0/23 | `10.13.93.4/29` → HSRP `10.13.93.1`. Only the published HTTPS pairs, specified log messages and probe responses pass the relevant interface ACLs. |
+| Security operations | IPS-HQ G0/0/2 → SW7 G0/1; SW7 F0/1–3 → SOC, SIEM, NMS | Separate VLANs 94, 95, 96. Analyst `10.13.94.11`, receiver `10.13.95.10`, monitor `10.13.96.10`. Each has its own `.1` gateway. |
 | ISP-A / ISP-B | F0/1–4 on each provider connect to CE-HQ, CE-CHI, CE-DAL and R6, respectively | Separate routed `/30`s. OSPF 13, area 0. Cost 10 via A, 200 via B. Gateways are passive toward hosts and VPN endpoints. |
 | Home and visitor | R6 G0/1 → SW6 G0/1; F0/1–3 → LT1, LT2, PC9 | VLANs 81–83, separate `/26` segments starting at `192.0.2.0`, `.64`, `.128`. R6 G0/0 and G0/2 face A and B. |
 
@@ -49,7 +55,7 @@ R1 and R2 use G0/0, G0/1 and G0/2 to SW1, SW2 and SW3. Each switch uses G0/1 for
 
 The branch ASAs allow named clients to open TCP 443 only to the two private edges. Each VPN has four mirrored host pairs, not a subnet-wide permit. The carriers route the public VPN endpoints but **never the private sites**. Their ingress filters admit IKE and ESP only between each branch and its own hub, plus OSPF from the adjacent router. Separate rules carry remote publication traffic. Switching providers changes the next hop, not the VPN identities. A tunnel is transport, not a grant to an application.
 
-The DMZ services occupy separate VLANs. The active core filters the original source again after decryption or translation. No branch has a default route or an origin route. The simulated ASA needs explicit reverse rules: exact server, source port 443, exact client and destination port above 1023. The exercise proves those ACLs, **not** a production stateful inspection engine. IOS `established` checks TCP flags. R5 handles virtual gateway resolution because the simulated ASA retained a stale neighbor during core failover. R5 counts HSRP hellos separately from default drops.
+The DMZ services occupy separate VLANs. The active core filters the original source again after decryption or translation. No branch has a default route or an origin route. The simulated ASA needs explicit reverse rules: exact server, source port 443, exact client and destination port above 1023. The exercise proves those ACLs, **not** a production stateful inspection engine. IOS `established` checks TCP flags. IPS-HQ resolves the virtual gateway and counts HSRP hellos separately from default drops. The six server routes on IPS-HQ support the monitor; R5 does not have origin routes.
 
 ```mermaid
 sequenceDiagram
@@ -63,6 +69,7 @@ sequenceDiagram
     U->>E: GET one resource over mutual TLS
     E->>E: Match signed site to direct peer; check certificate, authentication age, role and scope
     E->>P: Check subject, device, freshness and revocation
+    E->>E: Reject an active certificate quarantine before forwarding
     alt All checks pass
         E->>O: New mTLS request with verified subject and role
         O->>O: Check connector URI and role; authenticate sealed report
@@ -74,6 +81,69 @@ sequenceDiagram
 ```
 
 The issuer and posture publisher are **external dependencies**. Tests generate disposable CAs, a signing key and real signed access tokens; they do not run an identity provider or attest actual laptops. The simulator uses HTTPS marker pages, not a browser-based authentication service. The Linux gateway checks identity independently on every request. Do not infer identity from a VLAN or trust forwarded source headers.
+
+## Security operations drill
+
+**Packet Tracer is the sensor and network exercise.** SIEM is a real Server-PT SYSLOG receiver, not a commercial analytics appliance. The pages at `https://10.13.95.10` and `https://10.13.96.10` are short runbooks for the SOC workstation. **Linux runs the SIEM**: [soc.py](soc.py) stores normalized events, correlates signals and records case transitions. [monitor.py](monitor.py) imports measured samples and renders a read-only desk. Neither HTTPS page claims to show live metrics.
+
+![Recorded analyst handover generated from the captured events, not a live feed](evidence/soc.svg)
+
+1. **Prove visibility.** Open SIEM → Services → SYSLOG. On R1, R2, R5, HUB-CHI, HUB-DAL and IPS-HQ, check `show logging`. Enter configuration mode and exit with `end` without changing policy. Verify **new** `%SYS-5-CONFIG_I` lines from `.93.2`, `.93.3`, `.250.13`, `.91.4`, `.92.4` and `.95.1` respectively, all under `10.13`. These six sources are the permitted UDP/514 senders. A configured destination alone is not delivery.
+2. **Distinguish detection from prevention.** Use only the lab probes below. Let ARP settle and compare a complete five-echo attempt with the new `%IPS-4-SIGNATURE` entries. On each sensor check `show ip ips all` and `show ip ips signatures sigid 2004 subid 0`. The latter must show enabled and compiled. An alert does **not** say whether a packet passed.
+3. **Check isolation.** From SOC open the two HTTPS runbooks. Plain HTTP, direct ledger access and business-user access to the SOC should fail. Look for rising default-deny counters, not just timeouts. From NMS, ping SIEM and the six servers in VLANs 50, 51, 52, 60, 70 and 80. Then try the ledger over HTTPS: ACL 196 on IPS-HQ must deny it. The NMS workstation does not have the analyst's rights.
+4. **Exercise the blind spot on a working copy.** Take a baseline poll, turn off SYSLOG only on SIEM, poll, then turn it back on and poll again. The monitor should flag the receiver without declaring all servers down. Acknowledge the incident, confirm fresh delivery from the six senders, and only then close it. Re-enable the receiver even if the exercise fails.
+
+| Probe | Native action on G0/0/0 | Result after neighbor discovery |
+|---|---|---|
+| R1 → `10.13.91.4` | HUB-CHI, IDS `A`, both directions | 5 replies, 5 fresh alerts |
+| R1 → `10.13.92.4` | HUB-DAL, IDS `A`, both directions | 5 replies, 5 fresh alerts |
+| R5 → `10.13.250.14` | IPS-HQ, IPS `AD`, inbound from R5 | 0 replies, 5 fresh alerts |
+
+The native rule is **one diagnostic ICMP signature, 2004:0**. The branch sensors face the decrypted handoffs. The public sensor is between NAT and the core. They do not decrypt HTTPS or provide a general threat feed. Business traffic is exercised separately, including during failover.
+
+### Local case handling and live capture
+
+Run `make soc` for a **recorded exercise**, not a fresh poll. It rebuilds the plan, imports [the measured sweeps](evidence/telemetry.json) and [six local service audits](evidence/access.json) into an isolated temporary database, checks sensor alerts and loss of visibility, then writes `build/soc.json` and `build/soc.svg`. The report uses the capture clock. A repeated batch must not create a second incident. It never writes to an analyst database.
+
+For a **live simulator poll**, run `make network` and open this project's packet. In OMP JavaScript Eval from this directory, load the read-only [collector](collect.js) once with `%load collect.js`. Then initialize:
+
+```js
+const project = JSON.parse(await read('build/plan.json'))
+let cursor = null
+```
+
+Run this block once per poll, waiting for a successful import before advancing the cursor. Three minutes is a practical lab interval; take extra polls immediately around each drill.
+
+```js
+{
+  const sample = await northstarPoll(project, cursor)
+  await write('build/poll.json', JSON.stringify(sample.snapshot))
+  print(await sh('python3 monitor.py collect --db build/desk.db < build/poll.json'))
+  cursor = sample.cursor
+}
+```
+
+The first poll starts **after** existing messages. The next reads only the new interval and checks overlap at the cursor. A reset, a replaced boundary record or lost overlap in PT's newest 200 records fails the poll. Record the gap before starting with a new cursor. Retry an interrupted import with the **same** saved `build/poll.json`. Keep one poller per database. PT's simulated clock is not UTC: observations use the UTC time of the read. Ignored messages are counted; raw SYSLOG payloads do not enter the database. The cursor remains in memory.
+
+The monitor checks the peer and line/protocol state of 52 cables (the connected peer supplies the reading for 2960 ports), FULL adjacency sets on six OSPF routers, eight HTTPS service switches and the SYSLOG switch. These are **67 checks**, not 67 end-to-end transactions. The separate marker, ping and mTLS exercises verify traffic. A source with no samples is missing. After 300 seconds without a new observation, its last result is stale, not green. A quiet event source may be idle; investigate before declaring a service down.
+
+On Linux, provide each service's **decision-only** UTF-8 NDJSON stream under its trusted source label. Do not include startup messages, HTTP headers, keys, user identifiers or arbitrary journal text. Use a private, owner-controlled directory, a unique stable ID per batch across all sources and the same ID and bytes for retries. The collector accepts `edge-a`, `edge-b`, `portal`, `origin-ledger`, `origin-stock`, `origin-console`, `syslog` and `monitor`.
+
+```sh
+umask 077
+python3 soc.py --db build/desk.db ingest --source edge-a --batch "$BATCH_ID" < "$DECISION_LOG"
+python3 soc.py --db build/desk.db status
+python3 monitor.py report --db build/desk.db > build/desk.svg
+python3 monitor.py report --db build/desk.db --json > build/desk.json
+python3 soc.py --db build/desk.db ack "$INCIDENT_ID" --analyst "$ANALYST"
+# After reviewing the evidence and confirming recovery:
+python3 soc.py --db build/desk.db close "$INCIDENT_ID" --analyst "$ANALYST"
+```
+
+- **Detection:** five denials from one service or four signature alerts from one sensor in five minutes raise cases. Posture or revocation, an unknown path, a two-second request, an application error and an IPS quarantine are separately visible. A configuration or routing event within five minutes of a denial/error is a lead, **not** attribution or proof of causation. A recovered observation clears the current outage alert, not the case history. The JSON report includes the local component map, five-minute service counts and maximum latency, and the latest 100 analyst actions independently of monitor traffic.
+- **Prevention:** on each real Go edge, five distinct canonical unknown paths in 60 seconds from one verified client certificate trigger two minutes of local quarantine. The fifth unknown request remains a 404. Subsequent otherwise-authorized requests receive 429 before forwarding. A different valid certificate still works; retries do not extend the timer. Each process tracks up to 4,096 certificates. At capacity, untracked grants fail closed with 503. State is not shared between edges or retained across restarts. This is separate from operator-managed inventory quarantine.
+- **Bounds:** 1,000 records per batch, 4,096 bytes per line, UTC only. Event retention is seven days, pruned on ingest. Unresolved cases and batch fingerprints persist. Limits include 300,000 events, 50,000 batch IDs, 2,000 cases and 256 components. Archive and rotate before capacity; the collector rejects excess input. Status shows at most 100 recent cases and 100 timeline entries. Analyst labels are not authenticated identities.
+- **Production boundary:** this is a single-operator local SIEM exercise. UDP syslog and sender IPs are not authenticated. Deploy protected forwarding, managed collector identity, access controls, tamper-resistant off-host storage, redundant collection and tested paging before relying on it. The local drill does not install agents on external systems.
 
 ## Zero Trust at every OSI layer
 
@@ -99,9 +169,9 @@ The [NSA seven-pillar guidance](https://www.nsa.gov/Cybersecurity/ZIG/CSIs/) and
 | 2 · Device | Verified client certificate, token binding and fresh per-subject device inventory | `TestProofLiveDeviceRegistry` and `TestProofClientTLSBoundaries` reject unregistered, unhealthy or expired clients; quarantine blocks the next request | Enrolled hardware-backed keys, MDM/EDR posture source, revocation and renewal |
 | 3 · Applications and Workloads | Exact GET paths, separate origin trust, connector URI allowlist, isolated static public listener | `TestPortalLoopbackTLS` rejects private paths and credentials; `TestLabelBindingAndWorkloadIdentity` denies an unapproved connector | Independent workload CA, rotated connector identity and reviewed release artifacts |
 | 4 · Data | Classification bound to role and path with AES-256-GCM; only approved aggregate fields leave the server | `TestClassifiedReleaseAndContainment` rejects changed ciphertext and verifies recovery; relabelling fails, internal references never reach the client | Data owner sign-off, managed key custody, retention, DLP and tested encrypted backups |
-| 5 · Network and Environment | 20 VLANs, seven restricted trunks, 13 HSRP groups, three ASAs, dual carriers and two site VPNs | [Network observations](evidence/results.json) include provider next hops, matched ESP counters, firewall blocks and gateway takeover | Redundant switching, separate management plane, NAC, modern authenticated tunnels, stateful filtering and IPv6 parity |
+| 5 · Network and Environment | 23 VLANs, eight limited trunks, 13 HSRP groups, three ASAs, two carriers, two VPNs and three sensors | [Network observations](evidence/results.json) include ESP counters, firewall blocks, sensor actions, SOC isolation and gateway takeover | Redundant switching, separate management plane, NAC, modern authenticated tunnels, stateful filtering and IPv6 parity |
 | 6 · Automation and Orchestration | Terraform address allocation, Python validation, Ansible rendering, gated single-node install, atomic containment | Duplicate IP, policy drift, tag and gateway tests; the same signed token fails after quarantine and succeeds only after a fresh authorized snapshot | Approved pipeline, signed artifacts, coordinated state publication, change control and rollback exercise |
-| 7 · Visibility and Analytics | Structured allow/deny/error events with reason, status, known resource and latency; no credentials or raw subject | [Recorded exercise](evidence/access.json): six grants, five posture denials, one origin error; three alerts and final successful read | Protected log forwarding, identity correlation at the issuer, TLS/host telemetry, on-call routing and retention |
+| 7 · Visibility and Analytics | SIEM combines service decisions, native sensor data and monitored states without raw identity or credentials | [Analyst desk](evidence/soc.svg): detection, quarantine, intake failure, acknowledgment, recovery and stale-source test | Protected log forwarding, identity correlation at the issuer, TLS/host telemetry, on-call routing and retention |
 
 ## Rebuild and verify offline
 
@@ -123,15 +193,16 @@ To evaluate a changed simulator file before deployment, use `python3 lab.py chec
 Verified on **9.0.1.0858** using the [PTBuilder tools](https://github.com/mats2208/mcp-packet-tracer/blob/main/skill/reference/tools.md). Work on a copy of the `.pkt`. Never replace or clear an occupied session. For a fresh build:
 
 1. Read `pt://guide`, check `pt_bridge_status`, `pt_query_topology`, `pt_project_metadata`, `pt_canvas_info` and inspect a screenshot. Use a dedicated blank session. Save a recovery point with `pt_save_project(overwrite=false)`. Confirm the eight models and exact ports with `pt_list_devices` and `pt_get_device_details`.
-2. Run `make network`. Pass the complete `build/plan.json` string to `pt_validate_plan` and `pt_generate_configs`. Require zero errors or warnings, then pass that same string once to `pt_live_deploy`. Advance simulated time. Confirm 39 visible devices and 47 port pairs with `pt_export_topology`. Ignore only unlinked off-canvas power objects.
+2. Run `make network`. Pass the complete `build/plan.json` string to `pt_validate_plan` and `pt_generate_configs`. Require zero errors or warnings, then pass that same string once to `pt_live_deploy`. Advance simulated time. Confirm 44 visible devices and 52 port pairs with `pt_export_topology`. Ignore only unlinked off-canvas power objects. On **fresh IOS devices only**, decline the initial configuration dialog if shown and verify the named prompt before sending any secrets.
 3. Run `python3 lab.py commission` **only for a fresh, isolated deployment**. It creates a private, exclusive `build/commission.json` with a different random key per office. Never log this file or console replies containing keys. Wait for all three ASAs to finish booting (`ciscoasa>`). Send the `asa` string via `pt_send_raw(wait_result=true)`. The script checks all three prompts before issuing commands. Require `ok` and three saves. Pass `switches`, then `isr` entries individually to `pt_cli(device=...,commands=...)`. Apply the `lockdown` batches only after checking the cabled peers against the plan using `pt_inspect_ports`. Require every command accepted and `[OK]` on each save. Remove the one-use file. Never run these steps to open the shipped `.pkt`.
 4. Wait for all eight OSPF adjacencies and 13 HSRP groups. The separate switch step matters: the 3560 can omit commands following a range during initial deployment. Verify via `pt_read_ospf`, `pt_read_routes`, `pt_read_nat`, `pt_read_acl`, `pt_read_vlans`, `pt_diff` and `pt_health_check`. Verify switch filters in IOS and ASA bindings in `show running-config`. Unnumbered router trunk parents carry numbered subinterfaces.
-5. Pass each [services.json](services.json) entry to `pt_server_http`. On each server use `pt_server_service(device=...,service=...,enable=false)` for `tftp`, `ftp`, `syslog`, `email`. This bridge has no typed NTP switch. On these six servers only, use `pt_send_raw(wait_result=true)` below. Verify six `false` results and confirm HTTPS is the only enabled service reported by `pt_read_device_panel`.
+5. Pass each [services.json](services.json) entry to `pt_server_http`. Switch off TFTP, FTP and email on all eight servers. With `pt_server_service` enable SYSLOG on **SIEM only**, disabling it elsewhere. Disable NTP with the following `pt_send_raw(wait_result=true)` script. Require eight `false` results. Verify the service panels: HTTPS only, except SIEM also has SYSLOG. Then run [sensors.js](sensors.js) once via `pt_send_raw(wait_result=true)` on a fresh build. Require `ok`, three saves and the readbacks in the SOC drill. Do not run it on a commissioned file.
 
 ```js
 var off = [];
-for (var i = 1; i <= 6; i++) {
-  var ntp = ipc.network().getDevice("SRV" + i).getProcess("NtpServer");
+var names = ["SRV1", "SRV2", "SRV3", "SRV4", "SRV5", "SRV6", "SIEM", "NMS"];
+for (var i = 0; i < names.length; i++) {
+  var ntp = ipc.network().getDevice(names[i]).getProcess("NtpServer");
   ntp.setEnabled(false);
   off.push(ntp.isEnabled());
 }
@@ -139,7 +210,7 @@ reportResult(JSON.stringify(off));
 ```
 
 6. Check all 27 positive legs with `pt_web_browser`: seven HQ/branch users × two edges, two laptops × three publications, one visitor × help, and two edges × three origins. Require each unique marker, not a stale browser page. For the [denied paths](evidence/results.json), compare `show access-list` on the ASA or `show access-lists <number>` on IOS before and after a request. The core uses 100 + source VLAN. The PUBLIC list on FW-HQ rejects remote HTTP and unauthorized HTTPS before R5. PC4 must still ping `10.13.40.1`.
-7. Match all 24 `SecureSticky` entries to the original endpoint MACs, VLANs and ports before saving. Check all uncabled network ports for administrative shutdown. Restore every failed interface with `no shutdown` after the drills, including on test failure. Run `write memory` on all 19 IOS nodes and three ASAs. Require `[OK]`. For a fresh build, apply the description and 44 ordered, editable HTML notes from [presentation.json](presentation.json) with `pt_project_metadata` and `pt_add_note`. Save to a new `.pkt`, reopen, advance time and repeat the checks **without** reconfiguring anything. Inspect `pt_screenshot` before restoring the original empty session.
+7. Repeat the SOC drill. Match all 27 `SecureSticky` entries to the original endpoint MACs, VLANs and ports before saving. Check all uncabled network ports for administrative shutdown. Restore every failed interface with `no shutdown` after the drills, including on test failure. Run `write memory` on all 21 IOS nodes and three ASAs. Require `[OK]`. For a fresh build, apply the description and 50 ordered, editable HTML notes from [presentation.json](presentation.json) with `pt_project_metadata` and `pt_add_note`. Save to a new `.pkt`, reopen, advance time and repeat the checks **without** recommissioning. Inspect `pt_screenshot` before restoring the original empty session.
 
 ### Failure drills
 
@@ -150,6 +221,8 @@ reportResult(JSON.stringify(off));
 | Shut only ISP-A F0/2 or F0/3 | Only Chicago or Dallas should move to B in both directions. The other branch and the public route stay on A. | Restore each circuit separately. Compare the selected route and both provider counters, not just the local link LED. |
 | Shut F0/1–4 on **both** providers | Both branches and remote publications fail closed. No private fallback. HQ access to the edge and the local edge-to-origin path must remain available. | Restore A and B. Wait for OSPF, verify both VPNs and all three public services. |
 | Isolate R1 G0/0, G0/1 **and** G0/2 together | R2 takes all 13 virtual gateways. Check `show ip interface brief`, `show standby brief`, service markers and **R2** deny counters. | Restore all three trunks and verify R1 preempts on every VLAN before saving. |
+
+Compare `central fault visibility` in [the network evidence](evidence/results.json) with the routing and traffic checks. A core isolation should flag exactly three cables. A full carrier cut should flag four cables and incomplete adjacency sets on that ISP and its four neighbors. Recovery requires a clean sweep, not merely a successful ping through the other provider.
 
 **Run the core drill in Realtime.** Save a separate working copy first. Packet Tracer 9.0.1 closed during two attempts that used Fast Forward around core recovery. The real-time run completed with all 27 permitted paths and 14 blocked paths verified on both the standby and the restored primary. Keep the original file intact and reopen it if the simulator exits. These checks verify reachability after convergence, not uninterrupted sessions or a failover time guarantee.
 
@@ -211,7 +284,7 @@ Expect a labelled summary, then a rejection for `/console` with the same client.
 
 - **Device loss:** verify the leaf thumbprint through inventory. Disable the device at the authoritative source, revoke outstanding token IDs, then preview `python3 ops.py quarantine -- /etc/branch-access/devices.json "$THUMBPRINT"` on each edge. After approval insert `--apply` before `--`. Keep the separator: a valid base64url fingerprint may start with a hyphen. Only that enrollment is disabled; the timestamp, other records and revocations survive. Confirm an already-issued token fails and a healthy peer still works. Restore only from newly assessed posture and an authorized publication, not by rolling back an old allowlist.
 - **Observability:** feed only per-request JSON lines from the service's journal into `python3 ops.py summarize`. Exit 0 means no alert, 1 means one or more alerts, 2 means invalid input. In a five-minute window page on a service error, a posture denial, five denials, a request at least two seconds long or no recent decisions. Silence needs correlation with scheduled authenticated probes. Forward TLS handshake failures and host health separately; the HTTP audit begins after TLS succeeds. Restrict log access and set organizational retention before onboarding.
-- **Failure drills:** the loopback run disables a device, retries the same token, restores approved posture, damages an encrypted report and restores known-good bytes. The gateway returns an error without releasing the record and then recovers. Quarantine is an explicit operator action, not an automatic lockout based on a noisy counter.
+- **Failure drills:** the loopback run disables a device, retries the same token, restores approved posture, damages an encrypted report and restores known-good bytes. The gateway returns an error without releasing the record and then recovers. Inventory quarantine requires operator action; the independent edge IPS only imposes a temporary, certificate-specific hold.
 - **Go-live blockers:** redundant carriers and core gateways are not end-to-end HA. The CE, ASA, ISR, access switch, NAT router, individual origins and help server can still be single points of failure. The two simulated providers share one lab OSPF domain; deploy authenticated routing and independent carrier policy in a real network. Replace the training crypto, validate circuit diversity and stateful rules, deploy NAC and a restricted management plane, and test capacity, recovery and alert ownership. No real fleet, human MFA enrollment, production rollout, load qualification or independent security assessment was performed.
 
 Design basis: [NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final), [NSA data controls](https://media.defense.gov/2024/Apr/09/2003434442/-1/-1/0/CSI-ADVANCING-ZERO-TRUST-MATURITY-THROUGHOUT-THE-DATA-PILLAR.PDF), [NSA automation and orchestration](https://media.defense.gov/2024/Jul/10/2003500250/-1/-1/0/CSI-ZT-AUTOMATION-ORCHESTRATION-PILLAR.PDF).

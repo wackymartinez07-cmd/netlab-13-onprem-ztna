@@ -42,10 +42,12 @@ def check_intent(intent):
     require([b["site"] for b in offices] == ["chicago", "dallas"] and
             all(len(b["vlans"]) == 2 for b in offices), "branches: two named sites with two roles each")
     require(len(intent["lan_ids"]) == 9 and len(external["vlans"]) == 3, "lan_ids: bad segment count")
+    require(set(intent["soc"]) == {"analyst", "siem", "monitor"}, "soc: need three separate security networks")
     allocation = allocation_for(intent)
     ids = allocation["lan_ids"] + allocation["handoffs"] + allocation["external_vlans"]
     require(all(type(v) is int and 2 <= v <= 99 for v in ids) and
             len(set(ids)) == len(ids), "lan_ids: use distinct VLANs in the range 2-99")
+    require(not {71, 72}.intersection(intent["soc"].values()), "soc: reserved inspection ACL number")
     require(IPv4Network(external["workers_cidr"]) == IPv4Network("192.0.2.0/24") and
             IPv4Network(external["published_cidr"]) == IPv4Network("198.51.100.0/24") and
             IPv4Network(external["isp_cidr"]) == IPv4Network("203.0.113.0/24"),
@@ -83,7 +85,7 @@ def allocation_for(intent):
     external = intent["external"]
     return dict(site_cidr=intent["site_cidr"],
                 lan_ids=intent["lan_ids"] + [intent["portal_vlan"]] +
-                [v for b in intent["branches"] for v in b["vlans"]],
+                [v for b in intent["branches"] for v in b["vlans"]] + list(intent["soc"].values()),
                 handoffs=[b["handoff"] for b in intent["branches"]] + [external["handoff"]],
                 external_vlans=external["vlans"], workers_cidr=external["workers_cidr"],
                 isp_cidr=external["isp_cidr"], published_cidr=external["published_cidr"])
@@ -102,7 +104,7 @@ def prefixes_for(intent):
              for v in allocation[key]}
     lans = {v: IPv4Network(c) for v, c in prefixes["lan"].items()}
     wan = {k: IPv4Network(c) for k, c in prefixes["wan"].items()}
-    require({v: n.prefixlen for v, n in lans.items()} == sizes and len(wan) == 16 and
+    require({v: n.prefixlen for v, n in lans.items()} == sizes and len(wan) == 17 and
             prefixes["published"] == allocation["published_cidr"], "prefix inventory or segment size")
     for name, net in wan.items():
         pool = allocation["site_cidr" if name.endswith("_inside") else "isp_cidr"]
@@ -191,7 +193,7 @@ def validate_plan(plan, prefixes, intent):
         require(d.get("gateway") and IPv4Address(d["gateway"]) in host.network and
                 IPv4Address(d["gateway"]) in gateways, f"{name}.gateway: wrong segment")
         model = {"worker": "Laptop-PT", "edge": "Server-PT", "portal": "Server-PT",
-                 "origin": "Server-PT"}.get(z["kind"], "PC-PT")
+                 "origin": "Server-PT", "siem": "Server-PT", "monitor": "Server-PT"}.get(z["kind"], "PC-PT")
         require(d["model"] == model and d["vlan"] == z["id"] and d["gateway"] == z["gateway"] and
                 str(host.ip) == z["host"] and str(host.network) == z["cidr"],
                 f"{name}.vlan: wrong address, model or VIP")

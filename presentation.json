@@ -1,10 +1,10 @@
 {
-  "description": "13   /   NORTHSTAR    •    PROVIDER FAILURE AT PAYROLL CLOSE\nChicago Finance is closing the ledger. Dallas Operations is reconciling stock. Two employees work from home; a visitor needs only the help page.\nProve access from PC5 and PC8 to https://10.13.50.10 and https://10.13.51.10. Check show crypto ipsec sa at R3, R4 and the HQ hubs. Compare encrypted/decrypted packets before and after a request. ISP-A is preferred. Isolate its four routed ports, let OSPF converge to ISP-B and repeat. Restore all four ports.\nLT1 and LT2 may use 198.51.100.10, .11 and .12. PC9 may use .12 only. FW-HQ screens public aliases before R5 translates them. Check show access-list on FW-HQ, FW-CHI and FW-DAL. The three ASAs and per-site IPsec peers are real simulator nodes, not labels.\nSimulation only. Keys embedded in this training file are disposable. IKEv1, DH5 and SHA-1 are not a production baseline. The companion mTLS exercise tests the seven Zero Trust pillars separately.\nOSI EVIDENCE    /    TRAFFIC CONTROLS, NOT SEVEN MORE PILLARS\n1 Physical: verify idle interfaces are administratively down; remove one carrier, then both. 2 Data link: compare sticky MACs to peers; one MAC per access port, BPDU guard and explicit VLANs. 3 Network: only the hub peers may exchange ESP. 4 Transport: compare HTTPS with denied HTTP.\n5 Session: a reused connection must lose access on revocation. 6 Presentation: TLS 1.3 and authenticated report encryption; tampering fails closed. 7 Application: scope, device state, role and site must all agree. Layers 5–7 run in the separate Linux TLS lab, not on PT marker pages. Physical facility security is outside this simulation.",
+  "description": "13   /   NORTHSTAR    •    PROVIDER FAILURE AT PAYROLL CLOSE\nChicago Finance is closing the ledger. Dallas Operations is reconciling stock. Two employees work from home; a visitor needs only the help page.\nProve access from PC5 and PC8 to https://10.13.50.10 and https://10.13.51.10. Check show crypto ipsec sa at R3, R4 and the HQ hubs. Compare encrypted/decrypted packets before and after a request. ISP-A is preferred. Isolate its four routed ports, let OSPF converge to ISP-B and repeat. Restore all four ports.\nLT1 and LT2 may use 198.51.100.10, .11 and .12. PC9 may use .12 only. FW-HQ screens public aliases before R5 translates them. Check show access-list on FW-HQ, FW-CHI and FW-DAL. The three ASAs and per-site IPsec peers are real simulator nodes, not labels.\nSimulation only. Keys embedded in this training file are disposable. IKEv1, DH5 and SHA-1 are not a production baseline. The companion mTLS exercise tests the seven Zero Trust pillars separately.\nOSI EVIDENCE    /    TRAFFIC CONTROLS, NOT SEVEN MORE PILLARS\n1 Physical: verify idle interfaces are administratively down; remove one carrier, then both. 2 Data link: compare sticky MACs to peers; one MAC per access port, BPDU guard and explicit VLANs. 3 Network: only the hub peers may exchange ESP. 4 Transport: compare HTTPS with denied HTTP.\n5 Session: a reused connection must lose access on revocation. 6 Presentation: TLS 1.3 and authenticated report encryption; tampering fails closed. 7 Application: scope, device state, role and site must all agree. Layers 5–7 run in the separate Linux TLS lab, not on PT marker pages. Physical facility security is outside this simulation.\n\nSECURITY OPERATIONS   /   IS IT AN ALERT OR A BLOCK?\nFrom R1 ping 10.13.91.4 and 10.13.92.4. From R5 ping 10.13.250.14. Correlate signature 2004 in SIEM > Services > SYSLOG. Both branch hubs alert. IPS-HQ alerts and denies the diagnostic echo. An alert alone does not prove prevention.\nSOC on VLAN 94 can open https://10.13.95.10 and https://10.13.96.10. NMS may ping the six server addresses but must not read the ledger. Export the measured events for analysis, acknowledgement and closure in the separate local SIEM. The web pages are runbooks, not live dashboards.",
   "notes": [
     {
       "x": 17,
       "y": 9,
-      "text": "<table width=\"1880\" cellspacing=\"2\" cellpadding=\"9\"><tr><td bgcolor=\"#162F49\" align=\"left\"><span style=\"font-size:14px;color:#78E2D1;font-weight:bold;\">NORTHSTAR    /    13</span><br><span style=\"font-size:22px;color:#FFFFFF;font-weight:bold;\">Payroll closes at 17:00</span></td><td bgcolor=\"#E4EFFB\" align=\"left\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">THE INCIDENT</span><br><span style=\"font-size:14px;color:#162F49;\">The main carrier goes dark. Can Chicago and Dallas still reach the access gateways?</span></td><td bgcolor=\"#F0F5FA\" align=\"left\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">PROVE IT    /    FAILOVER</span><br><span style=\"font-size:14px;color:#162F49;\">Isolate ISP-A. Check the new routes, ESP counters and a fresh HTTPS page.</span></td></tr></table>"
+      "text": "<table width=\"1880\" cellspacing=\"2\" cellpadding=\"9\"><tr><td bgcolor=\"#162F49\" align=\"left\"><span style=\"font-size:14px;color:#78E2D1;font-weight:bold;\">NORTHSTAR    /    13</span><br><span style=\"font-size:22px;color:#FFFFFF;font-weight:bold;\">Payroll closes at 17:00</span></td><td bgcolor=\"#E4EFFB\" align=\"left\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">THE INCIDENT</span><br><span style=\"font-size:14px;color:#162F49;\">ISP-A fails. Branches need payroll access. Three sensors report signature 2004.</span></td><td bgcolor=\"#F0F5FA\" align=\"left\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">SOC DRILL    /    FOLLOW THE SIGNAL</span><br><span style=\"font-size:14px;color:#162F49;\">Check ESP via ISP-B. Compare replies with alerts in SIEM → SYSLOG.</span></td></tr></table>"
     },
     {
       "x": 18,
@@ -19,7 +19,7 @@
     {
       "x": 839,
       "y": 84,
-      "text": "<table width=\"494\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#026C67\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">03  /  HQ PERIMETER + DMZ    •    HTTPS ONLY</span></td></tr></table>"
+      "text": "<table width=\"494\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#026C67\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">03  /  SECURITY OPERATIONS    •    IDS + IPS    /    SYSLOG</span></td></tr></table>"
     },
     {
       "x": 1354,
@@ -62,44 +62,44 @@
       "text": "<table width=\"182\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#135A97\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">B  /  BACKUP</span></td></tr></table>"
     },
     {
-      "x": 842,
-      "y": 127,
-      "text": "<table width=\"187\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">FW-HQ   /   PUBLIC</span><br><span style=\"font-size:12px;color:#162F49;\">198.51.100.0/24</span></td></tr></table>"
+      "x": 767,
+      "y": 128,
+      "text": "<table width=\"142\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">PERIMETER</span><br><span style=\"font-size:12px;color:#162F49;\">198.51.100.0/24</span></td></tr></table>"
     },
     {
-      "x": 932,
-      "y": 281,
-      "text": "<table width=\"113\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FCE9E3\" align=\"center\"><span style=\"font-size:13px;color:#9A3F28;font-weight:bold;\">R5  /  NAT</span></td></tr></table>"
+      "x": 841,
+      "y": 279,
+      "text": "<table width=\"112\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#FCE9E3\" align=\"center\"><span style=\"font-size:13px;color:#9A3F28;font-weight:bold;\">R5  /  NAT</span></td></tr></table>"
     },
     {
-      "x": 1021,
-      "y": 204,
-      "text": "<table width=\"80\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">A  /  .10</span></td></tr></table>"
+      "x": 1060,
+      "y": 614,
+      "text": "<table width=\"76\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">A  /  .10</span></td></tr></table>"
     },
     {
-      "x": 1123,
-      "y": 201,
-      "text": "<table width=\"59\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">B / .11</span></td></tr></table>"
+      "x": 1151,
+      "y": 651,
+      "text": "<table width=\"76\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">B  /  .11</span></td></tr></table>"
     },
     {
-      "x": 1300,
-      "y": 200,
-      "text": "<table width=\"110\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">HELP  /  .12</span></td></tr></table>"
+      "x": 1239,
+      "y": 651,
+      "text": "<table width=\"86\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">HELP  /  .12</span></td></tr></table>"
     },
     {
-      "x": 917,
-      "y": 311,
-      "text": "<table width=\"151\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">CHI    /    VLAN 91</span></td></tr></table>"
+      "x": 898,
+      "y": 328,
+      "text": "<table width=\"186\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">CHI   /   IDS   •   VLAN 91</span></td></tr></table>"
     },
     {
-      "x": 927,
-      "y": 580,
-      "text": "<table width=\"145\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">DAL    /    VLAN 92</span></td></tr></table>"
+      "x": 909,
+      "y": 586,
+      "text": "<table width=\"145\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#FFF1D5\" align=\"center\"><span style=\"font-size:13px;color:#8C5007;font-weight:bold;\">DAL  /  IDS  •  92</span></td></tr></table>"
     },
     {
-      "x": 1123,
-      "y": 437,
-      "text": "<table width=\"115\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">DMZ + WAN</span></td></tr></table>"
+      "x": 1159,
+      "y": 292,
+      "text": "<table width=\"140\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">DMZ   /   HTTPS</span></td></tr></table>"
     },
     {
       "x": 1360,
@@ -212,14 +212,44 @@
       "text": "<table width=\"312\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#026C67\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">BRANCH POLICY    /    TCP 443</span></td></tr><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#162F49;font-weight:bold;\">10.13.50.10   +   10.13.51.10</span><br><span style=\"font-size:12px;color:#162F49;\">No direct origin or interoffice access.</span></td></tr></table>"
     },
     {
-      "x": 1096,
-      "y": 582,
-      "text": "<table width=\"459\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#162F49\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">NETWORK ACCESS IS NOT APP AUTHORIZATION</span></td></tr><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#162F49;\">The separate mTLS service checks device, identity, site and role<br>before releasing a report through either access gateway.</span></td></tr></table>"
+      "x": 1350,
+      "y": 583,
+      "text": "<table width=\"217\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">SOC   /   TRIAGE</span><br><span style=\"font-size:12px;color:#162F49;\">Verify the sender and path.<br>Acknowledge only after review.</span></td></tr></table>"
     },
     {
       "x": 17,
-      "y": 674,
-      "text": "<table width=\"1880\" cellspacing=\"0\" cellpadding=\"4\"><tr><td bgcolor=\"#026C67\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">OSI    /    PACKET TRACER      1   Unused ports shut     •     2   MAC binding + VLANs     •     3   IPsec + routes     •     4   TCP 443 only            /            TLS LAB      5   Session rechecks     •     6   TLS 1.3 + sealed data     •     7   Role + scope</span></td></tr><tr><td bgcolor=\"#142D48\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">ZERO TRUST PILLARS    /    01  User     •     02  Device     •     03  Applications &amp; workloads     •     04  Data     •     05  Network &amp; environment     •     06  Automation &amp; orchestration     •     07  Visibility &amp; analytics</span></td></tr></table>"
+      "y": 687,
+      "text": "<table width=\"1880\" cellspacing=\"0\" cellpadding=\"4\"><tr><td bgcolor=\"#026C67\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">OSI    /    PACKET TRACER      1   Unused ports shut     •     2   MAC binding + VLANs     •     3   IPsec + routes     •     4   Service ACLs            /            TLS LAB      5   Session rechecks     •     6   TLS 1.3 + sealed data     •     7   Role + scope</span></td></tr><tr><td bgcolor=\"#142D48\" align=\"center\"><span style=\"font-size:13px;color:#FFFFFF;font-weight:bold;\">ZERO TRUST PILLARS    /    01  User     •     02  Device     •     03  Applications &amp; workloads     •     04  Data     •     05  Network &amp; environment     •     06  Automation &amp; orchestration     •     07  Visibility &amp; analytics</span></td></tr></table>"
+    },
+    {
+      "x": 985,
+      "y": 119,
+      "text": "<table width=\"91\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">94  /  Desk</span></td></tr></table>"
+    },
+    {
+      "x": 1152,
+      "y": 118,
+      "text": "<table width=\"86\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">95  /  Logs</span></td></tr></table>"
+    },
+    {
+      "x": 1307,
+      "y": 145,
+      "text": "<table width=\"114\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">96  /  Health</span></td></tr></table>"
+    },
+    {
+      "x": 1167,
+      "y": 249,
+      "text": "<table width=\"135\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">SW7  /  SOC trunk</span></td></tr></table>"
+    },
+    {
+      "x": 973,
+      "y": 200,
+      "text": "<table width=\"91\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#FCE9E3\" align=\"center\"><span style=\"font-size:13px;color:#9A3F28;font-weight:bold;\">IPS  /  inline</span></td></tr></table>"
+    },
+    {
+      "x": 1220,
+      "y": 188,
+      "text": "<table width=\"112\" cellspacing=\"0\" cellpadding=\"5\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">SYSLOG  514</span></td></tr></table>"
     }
   ]
 }

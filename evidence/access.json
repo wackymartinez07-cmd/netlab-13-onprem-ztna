@@ -3,6 +3,14 @@
   "passedTests": [
     "TestClassifiedReleaseAndContainment",
     "TestExpiredSnapshotCannotBeFreshenedByQuarantine",
+    "TestIPSCapacityFailsClosedAndRecovers",
+    "TestIPSConcurrentCapacity",
+    "TestIPSConcurrentDistinctPathsAndDuplicates",
+    "TestIPSExcludesOtherDenials",
+    "TestIPSIndependentEdges",
+    "TestIPSRequiresCurrentlyVerifiedCertificate",
+    "TestIPSWindowAndQuarantineExpiry",
+    "TestInlineIntrusionPrevention",
     "TestLabelBindingAndWorkloadIdentity",
     "TestMalformedInputDoesNotCreateReport",
     "TestPortalBadConfig",
@@ -89,7 +97,7 @@
   },
   "incidentExercise": [
     {
-      "time": "2026-12-16T06:58:34Z",
+      "time": "2026-12-16T09:43:30Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
@@ -97,7 +105,7 @@
       "duration_ms": 10
     },
     {
-      "time": "2026-12-16T06:58:34Z",
+      "time": "2026-12-16T09:43:30Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
@@ -105,7 +113,7 @@
       "duration_ms": 10
     },
     {
-      "time": "2026-12-16T06:58:34Z",
+      "time": "2026-12-16T09:43:30Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
@@ -113,7 +121,7 @@
       "duration_ms": 10
     },
     {
-      "time": "2026-12-16T06:58:34Z",
+      "time": "2026-12-16T09:43:30Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
@@ -121,7 +129,7 @@
       "duration_ms": 10
     },
     {
-      "time": "2026-12-16T06:58:34Z",
+      "time": "2026-12-16T09:43:30Z",
       "decision": "deny",
       "status": 403,
       "reason": "posture_or_revocation",
@@ -129,7 +137,7 @@
       "duration_ms": 1
     },
     {
-      "time": "2026-12-16T06:58:34Z",
+      "time": "2026-12-16T09:43:30Z",
       "decision": "deny",
       "status": 403,
       "reason": "posture_or_revocation",
@@ -137,7 +145,7 @@
       "duration_ms": 1
     },
     {
-      "time": "2026-12-16T06:58:34Z",
+      "time": "2026-12-16T09:43:30Z",
       "decision": "deny",
       "status": 403,
       "reason": "posture_or_revocation",
@@ -145,7 +153,7 @@
       "duration_ms": 1
     },
     {
-      "time": "2026-12-16T06:58:34Z",
+      "time": "2026-12-16T09:43:30Z",
       "decision": "deny",
       "status": 403,
       "reason": "posture_or_revocation",
@@ -153,7 +161,7 @@
       "duration_ms": 1
     },
     {
-      "time": "2026-12-16T06:58:34Z",
+      "time": "2026-12-16T09:43:30Z",
       "decision": "deny",
       "status": 403,
       "reason": "posture_or_revocation",
@@ -161,7 +169,7 @@
       "duration_ms": 1
     },
     {
-      "time": "2026-12-16T06:58:34Z",
+      "time": "2026-12-16T09:43:30Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
@@ -169,20 +177,20 @@
       "duration_ms": 10
     },
     {
-      "time": "2026-12-16T06:58:34Z",
+      "time": "2026-12-16T09:43:30Z",
       "decision": "error",
       "status": 502,
       "reason": "origin_response",
       "app": "/ledger",
-      "duration_ms": 11
+      "duration_ms": 10
     },
     {
-      "time": "2026-12-16T06:58:34Z",
+      "time": "2026-12-16T09:43:30Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
       "app": "/ledger",
-      "duration_ms": 13
+      "duration_ms": 11
     }
   ],
   "observedAlerts": {
@@ -198,6 +206,324 @@
       "deny_burst",
       "posture_denial",
       "service_failure"
+    ]
+  },
+  "ipsExercise": [
+    {
+      "time": "2026-12-16T09:43:26Z",
+      "decision": "allow",
+      "status": 200,
+      "reason": "authorized",
+      "app": "/ledger",
+      "duration_ms": 13
+    },
+    {
+      "time": "2026-12-16T09:43:26Z",
+      "decision": "deny",
+      "status": 404,
+      "reason": "path",
+      "app": "",
+      "duration_ms": 0
+    },
+    {
+      "time": "2026-12-16T09:43:26Z",
+      "decision": "deny",
+      "status": 404,
+      "reason": "path",
+      "app": "",
+      "duration_ms": 0
+    },
+    {
+      "time": "2026-12-16T09:43:26Z",
+      "decision": "deny",
+      "status": 404,
+      "reason": "path",
+      "app": "",
+      "duration_ms": 0
+    },
+    {
+      "time": "2026-12-16T09:43:26Z",
+      "decision": "deny",
+      "status": 404,
+      "reason": "path",
+      "app": "",
+      "duration_ms": 0
+    },
+    {
+      "time": "2026-12-16T09:43:26Z",
+      "decision": "deny",
+      "status": 404,
+      "reason": "path",
+      "app": "",
+      "duration_ms": 0
+    },
+    {
+      "time": "2026-12-16T09:43:26Z",
+      "decision": "deny",
+      "status": 429,
+      "reason": "ips_quarantine",
+      "app": "/ledger",
+      "duration_ms": 1
+    },
+    {
+      "time": "2026-12-16T09:43:26Z",
+      "decision": "allow",
+      "status": 200,
+      "reason": "authorized",
+      "app": "/ledger",
+      "duration_ms": 11
+    },
+    {
+      "time": "2026-12-16T09:43:26Z",
+      "decision": "deny",
+      "status": 429,
+      "reason": "ips_quarantine",
+      "app": "/ledger",
+      "duration_ms": 1
+    },
+    {
+      "time": "2026-12-16T09:43:26Z",
+      "decision": "allow",
+      "status": 200,
+      "reason": "authorized",
+      "app": "/ledger",
+      "duration_ms": 10
+    }
+  ],
+  "serviceAudits": {
+    "portal": [
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "allow",
+        "status": 200,
+        "reason": "public_help",
+        "app": "/",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "allow",
+        "status": 200,
+        "reason": "public_help",
+        "app": "/",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 405,
+        "reason": "method",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 405,
+        "reason": "method",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 404,
+        "reason": "path",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 404,
+        "reason": "path",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 404,
+        "reason": "path",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 404,
+        "reason": "path",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 400,
+        "reason": "request",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 400,
+        "reason": "request",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 400,
+        "reason": "request",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 400,
+        "reason": "request",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 400,
+        "reason": "request",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 400,
+        "reason": "request",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 400,
+        "reason": "request",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 400,
+        "reason": "request",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 400,
+        "reason": "request",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 400,
+        "reason": "request",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 400,
+        "reason": "request",
+        "app": "",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:27Z",
+        "decision": "deny",
+        "status": 400,
+        "reason": "request",
+        "app": "",
+        "duration_ms": 0
+      }
+    ],
+    "origin-ledger": [
+      {
+        "time": "2026-12-16T09:43:30Z",
+        "decision": "allow",
+        "status": 200,
+        "reason": "summary_released",
+        "app": "/ledger",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:30Z",
+        "decision": "allow",
+        "status": 200,
+        "reason": "summary_released",
+        "app": "/ledger",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:30Z",
+        "decision": "allow",
+        "status": 200,
+        "reason": "summary_released",
+        "app": "/ledger",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:30Z",
+        "decision": "error",
+        "status": 503,
+        "reason": "report_unavailable",
+        "app": "/ledger",
+        "duration_ms": 0
+      },
+      {
+        "time": "2026-12-16T09:43:30Z",
+        "decision": "allow",
+        "status": 200,
+        "reason": "summary_released",
+        "app": "/ledger",
+        "duration_ms": 0
+      }
+    ],
+    "origin-stock": [
+      {
+        "time": "2026-12-16T09:43:30Z",
+        "decision": "allow",
+        "status": 200,
+        "reason": "summary_released",
+        "app": "/stock",
+        "duration_ms": 0
+      }
+    ],
+    "origin-console": [
+      {
+        "time": "2026-12-16T09:43:30Z",
+        "decision": "allow",
+        "status": 200,
+        "reason": "summary_released",
+        "app": "/console",
+        "duration_ms": 0
+      }
+    ],
+    "edge-b": [
+      {
+        "time": "2026-12-16T09:43:31Z",
+        "decision": "allow",
+        "status": 200,
+        "reason": "authorized",
+        "app": "/ledger",
+        "duration_ms": 10
+      }
     ]
   }
 }

@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from monitor import SENDERS, SENSORS, inventory
+
 
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -39,7 +41,8 @@ def verify(network, access, plan):
     learned = {(c["source"], *row) for c in reopened("enrolled access ports")
                if not c["actual"]["mismatches"] and c["actual"]["violationAction"] == "Shutdown"
                for row in c["actual"]["verifiedPeers"]}
-    require(learned == expected and len(reopened("switch boundary")) == 6,
+    require(learned == expected and {c["source"] for c in reopened("switch boundary")} ==
+            {d["name"] for d in plan["devices"] if d["model"] == "2960-24TT"},
             "L2: missing sticky peer, BPDU protection or VLAN boundary")
     peers = {"R3", "R4", "HUB-CHI", "HUB-DAL"}
     for phase, provider in (("reopened", "ISP-A"), ("isp-a-down", "ISP-B"), ("isp-b-down", "ISP-A")):
@@ -75,6 +78,44 @@ def verify(network, access, plan):
             all(c["actual"]["deniedAfter"] > c["actual"]["deniedBefore"] for c in blocked) and
             {c["source"] for c in reopened("HTTP denied")} >= {"PC5", "PC8", "LT1"},
             "L4: missing permitted TLS path, ASA deny or cleartext rejection")
+    components = set(inventory(plan).values())
+    for phase, node, restored in (("core-fault", "R1", "restored"),
+                                  ("isp-a-down", "ISP-A", "isp-a-down-restored"),
+                                  ("isp-b-down", "ISP-B", "isp-b-down-restored")):
+        expected_loss = {(d, detail) for d, detail in components if " to " in detail and
+                         (d == node or detail.endswith(" to " + node))}
+        if node != "R1":
+            expected_loss |= {(device, "OSPF 13") for device in {node, "CE-CHI", "CE-DAL", "CE-HQ", "R6"}}
+        fault, recovery = (observations(p, "central fault visibility") for p in (phase, restored))
+        require(len(fault) == len(recovery) == 1 and
+                fault[0]["actual"]["observed"] == recovery[0]["actual"]["observed"] == len(components) and
+                {(d, detail) for d, detail, state in fault[0]["actual"]["affected"] if state == "down"} == expected_loss
+                and not recovery[0]["actual"]["affected"], f"{phase}: monitoring missed the fault or its recovery")
+    require(observations("soc-baseline", "collection gap") and
+            observations("soc-reopened", "collector after restart"), "missing SIEM outage or restart evidence")
+    for stage in ("soc-baseline", "soc-reopened"):
+        denied = observations(stage, "HTTPS denied") + observations(stage, "HTTP denied")
+        require({(c["source"], c["destination"]) for c in observations(stage, "HTTPS marker")} ==
+                {("SOC", "SIEM"), ("SOC", "NMS")} and
+                {c["destination"] for c in observations(stage, "network probe") if c["source"] == "NMS"} ==
+                {"SIEM", "SRV1", "SRV2", "SRV3", "SRV4", "SRV5", "SRV6"} and
+                {c["source"] for c in observations(stage, "SOC service isolation")} == {"NMS", "SIEM"},
+                f"{stage}: incomplete analyst or monitor scope")
+        require({(c["source"], c["destination"]) for c in denied if c["name"] == "HTTPS denied"} ==
+                {("SOC", "SRV3"), ("SOC", "SRV1"), ("NMS", "SRV3"), ("SIEM", "SRV3"),
+                 ("PC1", "SIEM"), ("PC4", "NMS"), ("PC5", "SIEM"), ("PC8", "NMS")} and
+                {c["destination"] for c in denied if c["name"] == "HTTP denied" and c["source"] == "SOC"} ==
+                {"NMS", "SIEM"} and all(c["actual"]["deniedAfter"] > c["actual"]["deniedBefore"] for c in denied),
+                f"{stage}: incomplete SOC isolation proof")
+        require({c["source"] for c in observations(stage, "SYSLOG delivery")} == SENDERS,
+                f"{stage}: missing central logging source")
+        trials = observations(stage, "signature 2004")
+        require({c["source"] for c in trials} == SENSORS, f"{stage}: missing IDS or IPS")
+        for c in trials:
+            block = c["source"] == "IPS-HQ"
+            result = c["actual"]
+            require(result["action"] == ("AD" if block else "A") and result["freshAlerts"] == result["sent"] == 5
+                    and result["received"] == (0 if block else 5), f"{stage}: unverified alert or drop")
     tests = set(access["passedTests"])
     require({"TestSameConnectionReauthorization", "TestSiteAssuranceAgeBoundaries"} <= tests and
             access["sessionExercise"] == {"statuses": [200, 401, 403, 200, 200],
@@ -86,12 +127,17 @@ def verify(network, access, plan):
     require({"TestProofRoleResourceNetworkAndHeaders", "TestSiteEvidenceAndBoundaries",
              "TestSiteClaimAndRemoteAssurance", "TestProofLiveDeviceRegistry"} <= tests and
             len(access["authenticatedSites"]) == 9, "L7: missing authorization or device checks")
+    require("TestInlineIntrusionPrevention" in tests and
+            [r["status"] for r in access["ipsExercise"]] == [200, 404, 404, 404, 404, 404, 429, 200, 429, 200],
+            "L7: certificate-scoped prevention and recovery unproven")
 
 
 if __name__ == "__main__":
     network = json.loads(Path("evidence/results.json").read_text())
     for name in ("lab.pkt", "presentation.json", "services.json", "build/plan.json", "build/provisioning.json",
-                 "evidence/topology.png", "evidence/access.json"):
+                 "sensors.js", "collect.js", "evidence/topology.png", "evidence/access.json",
+                 "evidence/telemetry.json", "evidence/soc.svg"):
         require(network["sha256"][name] == digest(name), f"saved PT evidence does not match {name}")
+    require(digest("build/soc.svg") == digest("evidence/soc.svg"), "published SOC desk does not match replay")
     verify(network, json.loads(Path("build/access.json").read_text()), json.loads(Path("build/plan.json").read_text()))
     print("OSI 1–7: saved Packet Tracer evidence matches this release; current TLS and authorization tests passed.")

@@ -22,7 +22,7 @@ locals {
       { for i, v in var.intent.external_vlans : tostring(v) => cidrsubnet(var.intent.workers_cidr, 2, i) }
     )
     wan = merge(
-      { for i, name in ["chicago_inside", "dallas_inside", "public_inside"] :
+      { for i, name in ["chicago_inside", "dallas_inside", "public_inside", "sensor_inside"] :
         name => cidrsubnet(cidrsubnet(var.intent.site_cidr, 8, 250), 6, i)
       },
       { for name, i in { public = 0, chicago_hq = 1, dallas_hq = 2, chicago = 4, dallas = 5 } :

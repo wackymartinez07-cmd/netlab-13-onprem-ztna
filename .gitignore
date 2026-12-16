@@ -24,3 +24,7 @@ policy.json
 gateway/gateway
 *.test
 *.prof
+*.db
+*.db-*
+*.sqlite*
+*.ndjson

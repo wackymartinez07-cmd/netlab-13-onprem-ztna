@@ -10,7 +10,8 @@ from ops import summarize
 
 def collect(rows):
     suites, decisions, sites = [], [], []
-    sessions = []
+    sessions, prevention = [], []
+    sources = {}
     children = 0
     passed = False
     for row in rows:
@@ -34,6 +35,11 @@ def collect(rows):
             sites.append(observation)
         if name == "TestClassifiedReleaseAndContainment" and "decision-evidence " in event.get("Output", ""):
             decisions.append(json.loads(event["Output"].split("decision-evidence ", 1)[1]))
+        if name == "TestInlineIntrusionPrevention" and "ips-evidence " in event.get("Output", ""):
+            prevention.append(json.loads(event["Output"].split("ips-evidence ", 1)[1]))
+        if "source-evidence " in event.get("Output", ""):
+            source, line = event["Output"].split("source-evidence ", 1)[1].split(" ", 1)
+            sources.setdefault(source, []).append(json.loads(line))
     expected = {(site, app) for site in ("hq", "chicago", "dallas", "remote") for app in ("/ledger", "/stock")}
     expected.add(("hq", "/console"))
     if {(s["site"], s["app"]) for s in sites} != expected:
@@ -43,6 +49,13 @@ def collect(rows):
     controls = {"TestSameConnectionReauthorization", "TestSiteAssuranceAgeBoundaries", "TestProofClientTLSBoundaries",
                 "TestClassifiedReleaseAndContainment", "TestLabelBindingAndWorkloadIdentity", "TestSiteEvidenceAndBoundaries",
                 "TestProofRoleResourceNetworkAndHeaders", "TestProofLiveDeviceRegistry", "TestMalformedInputDoesNotCreateReport"}
+    controls.update({"TestInlineIntrusionPrevention", "TestIPSIndependentEdges", "TestIPSRequiresCurrentlyVerifiedCertificate",
+                     "TestIPSCapacityFailsClosedAndRecovers", "TestPortalLoopbackTLS"})
+    if [d["status"] for d in prevention] != [200, 404, 404, 404, 404, 404, 429, 200, 429, 200]:
+        raise ValueError("missing detection, isolation or expiry proof")
+    if set(sources) != {"edge-b", "portal", "origin-ledger", "origin-stock", "origin-console"} or not all(
+            any(r["decision"] == "allow" for r in rows) for rows in sources.values()):
+        raise ValueError("missing service telemetry")
     if not controls.issubset(suites):
         raise ValueError(f"missing session, presentation or application controls: {sorted(controls.difference(suites))}")
     if not passed or not decisions:
@@ -63,6 +76,7 @@ def collect(rows):
         "authenticatedSites": sites,
         "sessionExercise": sessions[0],
         "incidentExercise": decisions, "observedAlerts": analysis,
+        "ipsExercise": prevention, "serviceAudits": sources,
     }
 
 

@@ -60,6 +60,7 @@ type gatewayServer struct {
 	transport *http.Transport
 	audit     gatewayAudit
 	requests  chan struct{}
+	ips       *gatewayIPS
 }
 
 func gatewayDeny(reason string, status int) gatewayDecision {
@@ -120,6 +121,13 @@ func (g *gatewayServer) authorize(r *http.Request) gatewayDecision {
 	}
 	app := g.apps[r.URL.Path]
 	if app == nil {
+		if gatewayPath(r.URL.Path) {
+			if cert := g.clientCertificate(r, time.Now()); cert != nil {
+				if decision, blocked := g.ipsDecision(cert, r.URL.Path, true); blocked {
+					return decision
+				}
+			}
+		}
 		return gatewayDeny("path", http.StatusNotFound)
 	}
 	peer, _, err := net.SplitHostPort(r.RemoteAddr)
@@ -141,21 +149,9 @@ func (g *gatewayServer) authorize(r *http.Request) gatewayDecision {
 	if site == "" {
 		return gatewayDeny("source", http.StatusForbidden)
 	}
-	if r.TLS == nil || len(r.TLS.PeerCertificates) == 0 || len(r.TLS.VerifiedChains) == 0 {
-		return gatewayDeny("client_certificate", http.StatusUnauthorized)
-	}
 	now := time.Now()
-	cert := r.TLS.PeerCertificates[0]
-	intermediates := x509.NewCertPool()
-	for _, intermediate := range r.TLS.PeerCertificates[1:] {
-		intermediates.AddCert(intermediate)
-	}
-	if _, err := cert.Verify(x509.VerifyOptions{
-		Roots:         g.clientCAs,
-		Intermediates: intermediates,
-		KeyUsages:     []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth},
-		CurrentTime:   now,
-	}); err != nil {
+	cert := g.clientCertificate(r, now)
+	if cert == nil {
 		return gatewayDeny("client_certificate", http.StatusUnauthorized)
 	}
 	authorization := r.Header.Values("Authorization")
@@ -173,7 +169,30 @@ func (g *gatewayServer) authorize(r *http.Request) gatewayDecision {
 	if err := gatewayCheckSnapshot(g.dir, cert, claims, time.Now()); err != nil {
 		return gatewayDeny("posture_or_revocation", http.StatusForbidden)
 	}
+	if decision, blocked := g.ipsDecision(cert, "", false); blocked {
+		return decision
+	}
 	return g.forward(r, app, claims)
+}
+
+func (g *gatewayServer) clientCertificate(r *http.Request, now time.Time) *x509.Certificate {
+	if r.TLS == nil || len(r.TLS.PeerCertificates) == 0 || len(r.TLS.VerifiedChains) == 0 {
+		return nil
+	}
+	cert := r.TLS.PeerCertificates[0]
+	intermediates := x509.NewCertPool()
+	for _, intermediate := range r.TLS.PeerCertificates[1:] {
+		intermediates.AddCert(intermediate)
+	}
+	if _, err := cert.Verify(x509.VerifyOptions{
+		Roots:         g.clientCAs,
+		Intermediates: intermediates,
+		KeyUsages:     []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth},
+		CurrentTime:   now,
+	}); err != nil {
+		return nil
+	}
+	return cert
 }
 
 func (g *gatewayServer) forward(incoming *http.Request, app *gatewayApp, claims gatewayClaims) gatewayDecision {
@@ -267,6 +286,7 @@ func newServer(dir string, audit io.Writer) (*http.Server, error) {
 		transport: transport,
 		audit:     gatewayAudit{writer: audit},
 		requests:  make(chan struct{}, 128),
+		ips:       newGatewayIPS(),
 	}
 	for i := range policy.Apps {
 		gateway.apps[policy.Apps[i].Path] = &policy.Apps[i]

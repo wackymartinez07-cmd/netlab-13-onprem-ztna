@@ -3,11 +3,15 @@ export GOTOOLCHAIN := local
 export CHECKPOINT_DISABLE := 1
 ANSIBLE := uvx --python 3.13 --from ansible-core==2.19.5 ansible-playbook
 
-.PHONY: verify network access package layers
+.PHONY: verify network access package layers soc
 verify: layers package
 
-layers: network access
+layers: soc access
 	python3 verify_layers.py
+
+soc: network
+	python3 -m unittest -q test_soc test_monitor
+	python3 monitor.py replay
 
 network:
 	terraform -chdir=ipam fmt -check

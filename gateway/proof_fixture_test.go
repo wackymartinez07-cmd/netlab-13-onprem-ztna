@@ -207,6 +207,7 @@ type proofObserved struct {
 
 type proofOrigin struct {
 	dir      string
+	audit    proofAudit
 	mu       sync.Mutex
 	count    int
 	last     proofObserved

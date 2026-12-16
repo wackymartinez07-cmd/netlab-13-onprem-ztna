@@ -17,7 +17,7 @@ def segments(intent, prefixes):
 
     def add(vid, name, label, side, port, kind, site="hq"):
         net = IPv4Network(prefixes["lan"][str(vid)])
-        offset = {"handoff": 4, "edge": 10, "portal": 10, "origin": 10}.get(kind, 11)
+        offset = {"handoff": 4, "edge": 10, "portal": 10, "origin": 10, "siem": 10, "monitor": 10}.get(kind, 11)
         zones[name] = dict(id=vid, label=label, cidr=str(net), gateway=str(net[1]),
                            host=str(net[offset]), device=name, kind=kind, site=site,
                            switch=f"SW{side}", port=f"FastEthernet0/{port}",
@@ -39,8 +39,10 @@ def segments(intent, prefixes):
         for j, vid in enumerate(branch["vlans"]):
             label = f"{site}-{grants[j]['role']}"
             add(vid, f"PC{5+i*2+j}", label, i+4, j+1, "client", site)
-    add(external["handoff"], "R5", "perimeter", 3, 23, "handoff", "remote")
-    zones["R5"]["peer"] = G0
+    add(external["handoff"], "IPS-HQ", "perimeter", 3, 23, "handoff", "remote")
+    zones["IPS-HQ"]["peer"] = ISR[1]
+    for i, (kind, name) in enumerate((("analyst", "SOC"), ("siem", "SIEM"), ("monitor", "NMS")), 1):
+        add(intent["soc"][kind], name, kind, 7, i, kind, "soc")
     for i, name in enumerate(("LT1", "LT2", "PC9")):
         add(external["vlans"][i], name, ("remote-fin", "remote-ops", "visitor")[i], 6, i+1,
             "visitor" if i == 2 else "worker", "remote")
@@ -126,6 +128,8 @@ def fabric(intent, prefixes):
     dmz = edges + [zones["SRV6"]]
     clients = [z for z in zones.values() if z["kind"] == "client"]
     public = IPv4Network(prefixes["published"])
+    analyst, siem, nms = (zones[name]["host"] for name in ("SOC", "SIEM", "NMS"))
+    monitored = [z for z in zones.values() if z["kind"] in ("edge", "portal", "origin")]
     wan = transport(intent, prefixes, zones)
     nodes = wan["nodes"]
     commands, routes, links, access = wan["cli"], wan["routes"], wan["links"], wan["access"]
@@ -141,13 +145,20 @@ def fabric(intent, prefixes):
             for r in CORE:
                 routes.extend(route(r, c["cidr"], z["host"]) for c in people)
         else:
-            model = "Server-PT" if z["device"].startswith("SRV") else "Laptop-PT" if z["kind"] == "worker" else "PC-PT"
+            model = "Server-PT" if z["kind"] in ("edge", "origin", "portal", "siem", "monitor") else (
+                "Laptop-PT" if z["kind"] == "worker" else "PC-PT")
             nodes[z["device"]] = dict(model=model, interfaces={"FastEthernet0": z["host"] + "/" + z["cidr"].split("/")[1]},
                                       gateway=z["gateway"], vlan=z["id"])
+
+    for name in CORE:
+        routes.extend(route(name, target, zones["IPS-HQ"]["host"]) for target in (siem, nms))
+        commands[name].extend(["service timestamps log datetime msec", f"logging host {siem}", "logging on"])
 
     def permits(zone):
         host = zone["host"]
         yield f"icmp host {host} host {zone['gateway']} echo"
+        if zone["kind"] in ("edge", "portal", "origin", "siem"):
+            yield f"icmp host {host} host {nms} echo-reply"
         match zone["kind"]:
             case "client":
                 for edge in edges:
@@ -166,7 +177,21 @@ def fabric(intent, prefixes):
             case "portal":
                 for client in outside:
                     yield response(host, client["host"])
+            case "analyst":
+                yield https(host, siem)
+                yield https(host, nms)
+            case "siem":
+                yield response(host, analyst)
+            case "monitor":
+                yield response(host, analyst)
+                for target in [siem, *(server["host"] for server in monitored)]:
+                    yield f"icmp host {host} host {target} echo"
             case "handoff":
+                if zone["site"] == "remote":
+                    for server in monitored:
+                        yield f"icmp host {nms} host {server['host']} echo"
+                else:
+                    yield f"udp host {host} host {siem} eq 514"
                 # Repeat branch filtering on the core. A remote visitor gets only the help page.
                 people = outside if zone["site"] == "remote" else [c for c in clients if c["site"] == zone["site"]]
                 for client in people:
@@ -178,7 +203,7 @@ def fabric(intent, prefixes):
                 yield f"tcp host {host} {public.network_address} {public.hostmask}"
 
     for side, (parents, port) in enumerate(((CORE, G0), (CORE, G1), (CORE, G2),
-                                           ((), None), ((), None), (("R6",), G1)), 1):
+                                           ((), None), ((), None), (("R6",), G1), (("IPS-HQ",), ISR[2])), 1):
         switch = f"SW{side}"
         nodes[switch] = dict(model="2960-24TT", interfaces={})
         local = [z for z in zones.values() if z["switch"] == switch]

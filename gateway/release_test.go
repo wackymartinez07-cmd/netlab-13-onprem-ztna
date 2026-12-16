@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"crypto/x509"
 	"encoding/json"
-	"io"
 	"net"
 	"net/http"
 	"os"
@@ -45,7 +44,7 @@ func protectedOrigin(t *testing.T, serverCA, connectorCA *proofAuthority, path, 
 		t.Fatal("plaintext reached storage")
 	}
 	proofWriteFile(t, filepath.Join(o.dir, "report.sealed"), sealed.Bytes())
-	o.server, err = newOrigin(o.dir, io.Discard)
+	o.server, err = newOrigin(o.dir, &o.audit)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,6 +107,14 @@ func TestClassifiedReleaseAndContainment(t *testing.T) {
 	for _, line := range strings.Split(strings.TrimSpace(log), "\n") {
 		t.Log("decision-evidence", line)
 	}
+	for i, origin := range h.origins {
+		for _, line := range strings.Split(strings.TrimSpace(origin.audit.text()), "\n") {
+			if strings.Contains(line, "not-for-release") || strings.Contains(line, proofSubject) {
+				t.Fatal("origin audit disclosed a report or identity")
+			}
+			t.Log("source-evidence", "origin-"+strings.TrimPrefix(h.policy.Apps[i].Path, "/"), line)
+		}
+	}
 }
 
 func TestLabelBindingAndWorkloadIdentity(t *testing.T) {
@@ -115,6 +122,7 @@ func TestLabelBindingAndWorkloadIdentity(t *testing.T) {
 	if h.request(t, "/ledger", proofSource(0), h.token(t, 0), nil).status != 200 {
 		t.Fatal("second authorized edge not usable")
 	}
+	t.Log("source-evidence", "edge-b", strings.TrimSpace(h.audit.text()))
 	dir := h.origins[0].dir
 	path := filepath.Join(dir, "policy.json")
 	b, err := os.ReadFile(path)

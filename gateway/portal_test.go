@@ -124,6 +124,7 @@ func TestPortalLoopbackTLS(t *testing.T) {
 		if err := json.Unmarshal([]byte(line), &event); err != nil || event.Time == "" || event.Decision == "" || event.Status == 0 || event.Reason == "" {
 			t.Errorf("invalid audit: %s", line)
 		}
+		t.Log("source-evidence", "portal", line)
 	}
 	untrusted := proofHTTPClient("127.0.0.1", nil, proofNewAuthority(t, "other CA").pool(), tls.VersionTLS13, tls.VersionTLS13, "")
 	defer untrusted.CloseIdleConnections()

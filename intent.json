@@ -12,6 +12,7 @@
     80
   ],
   "portal_vlan": 52,
+  "soc": {"analyst": 94, "siem": 95, "monitor": 96},
   "branches": [
     {"site": "chicago", "vlans": [11, 21], "handoff": 91},
     {"site": "dallas", "vlans": [12, 22], "handoff": 92}

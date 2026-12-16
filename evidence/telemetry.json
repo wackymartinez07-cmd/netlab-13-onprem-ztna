@@ -1,0 +1,1484 @@
+[
+  {
+    "time": "2026-12-16T09:43:05.718Z",
+    "entries": 54,
+    "inspected": 0,
+    "ignored": 0,
+    "monitor": [
+      [
+        "SW4",
+        "FastEthernet0/23 to FW-CHI",
+        "up"
+      ],
+      [
+        "SW4",
+        "FastEthernet0/24 to FW-CHI",
+        "up"
+      ],
+      [
+        "FW-CHI",
+        "GigabitEthernet1/3 to R3",
+        "up"
+      ],
+      [
+        "R3",
+        "GigabitEthernet0/0/1 to CE-CHI",
+        "up"
+      ],
+      [
+        "HUB-CHI",
+        "GigabitEthernet0/0/1 to CE-HQ",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/23 to FW-DAL",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/24 to FW-DAL",
+        "up"
+      ],
+      [
+        "FW-DAL",
+        "GigabitEthernet1/3 to R4",
+        "up"
+      ],
+      [
+        "R4",
+        "GigabitEthernet0/0/1 to CE-DAL",
+        "up"
+      ],
+      [
+        "HUB-DAL",
+        "GigabitEthernet0/0/1 to CE-HQ",
+        "up"
+      ],
+      [
+        "R5",
+        "GigabitEthernet0/0 to IPS-HQ",
+        "up"
+      ],
+      [
+        "FW-HQ",
+        "GigabitEthernet1/1 to R5",
+        "up"
+      ],
+      [
+        "FW-HQ",
+        "GigabitEthernet1/2 to CE-HQ",
+        "up"
+      ],
+      [
+        "CE-HQ",
+        "GigabitEthernet0/1 to ISP-A",
+        "up"
+      ],
+      [
+        "CE-CHI",
+        "GigabitEthernet0/1 to ISP-A",
+        "up"
+      ],
+      [
+        "CE-DAL",
+        "GigabitEthernet0/1 to ISP-A",
+        "up"
+      ],
+      [
+        "R6",
+        "GigabitEthernet0/0 to ISP-A",
+        "up"
+      ],
+      [
+        "CE-HQ",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "CE-CHI",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "CE-DAL",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "R6",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/1 to PC1",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/2 to PC2",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/3 to PC3",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/4 to PC4",
+        "up"
+      ],
+      [
+        "SW2",
+        "FastEthernet0/1 to SRV3",
+        "up"
+      ],
+      [
+        "SW2",
+        "FastEthernet0/2 to SRV4",
+        "up"
+      ],
+      [
+        "SW2",
+        "FastEthernet0/3 to SRV5",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/1 to SRV1",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/2 to SRV2",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/3 to SRV6",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/21 to HUB-CHI",
+        "up"
+      ],
+      [
+        "SW4",
+        "FastEthernet0/1 to PC5",
+        "up"
+      ],
+      [
+        "SW4",
+        "FastEthernet0/2 to PC6",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/22 to HUB-DAL",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/1 to PC7",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/2 to PC8",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/23 to IPS-HQ",
+        "up"
+      ],
+      [
+        "SW7",
+        "FastEthernet0/1 to SOC",
+        "up"
+      ],
+      [
+        "SW7",
+        "FastEthernet0/2 to SIEM",
+        "up"
+      ],
+      [
+        "SW7",
+        "FastEthernet0/3 to NMS",
+        "up"
+      ],
+      [
+        "SW6",
+        "FastEthernet0/1 to LT1",
+        "up"
+      ],
+      [
+        "SW6",
+        "FastEthernet0/2 to LT2",
+        "up"
+      ],
+      [
+        "SW6",
+        "FastEthernet0/3 to PC9",
+        "up"
+      ],
+      [
+        "R1",
+        "GigabitEthernet0/0 to SW1",
+        "up"
+      ],
+      [
+        "R2",
+        "GigabitEthernet0/0 to SW1",
+        "up"
+      ],
+      [
+        "R1",
+        "GigabitEthernet0/1 to SW2",
+        "up"
+      ],
+      [
+        "R2",
+        "GigabitEthernet0/1 to SW2",
+        "up"
+      ],
+      [
+        "R1",
+        "GigabitEthernet0/2 to SW3",
+        "up"
+      ],
+      [
+        "R2",
+        "GigabitEthernet0/2 to SW3",
+        "up"
+      ],
+      [
+        "R6",
+        "GigabitEthernet0/1 to SW6",
+        "up"
+      ],
+      [
+        "IPS-HQ",
+        "GigabitEthernet0/0/2 to SW7",
+        "up"
+      ],
+      [
+        "CE-HQ",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "ISP-A",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "CE-CHI",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "CE-DAL",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "R6",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "ISP-B",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "SIEM",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "NMS",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV1",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV2",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV6",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV3",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV4",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV5",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SIEM",
+        "SYSLOG",
+        "up"
+      ]
+    ],
+    "syslog": []
+  },
+  {
+    "time": "2026-12-16T09:43:06.543Z",
+    "entries": 54,
+    "inspected": 0,
+    "ignored": 0,
+    "monitor": [
+      [
+        "SW4",
+        "FastEthernet0/23 to FW-CHI",
+        "up"
+      ],
+      [
+        "SW4",
+        "FastEthernet0/24 to FW-CHI",
+        "up"
+      ],
+      [
+        "FW-CHI",
+        "GigabitEthernet1/3 to R3",
+        "up"
+      ],
+      [
+        "R3",
+        "GigabitEthernet0/0/1 to CE-CHI",
+        "up"
+      ],
+      [
+        "HUB-CHI",
+        "GigabitEthernet0/0/1 to CE-HQ",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/23 to FW-DAL",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/24 to FW-DAL",
+        "up"
+      ],
+      [
+        "FW-DAL",
+        "GigabitEthernet1/3 to R4",
+        "up"
+      ],
+      [
+        "R4",
+        "GigabitEthernet0/0/1 to CE-DAL",
+        "up"
+      ],
+      [
+        "HUB-DAL",
+        "GigabitEthernet0/0/1 to CE-HQ",
+        "up"
+      ],
+      [
+        "R5",
+        "GigabitEthernet0/0 to IPS-HQ",
+        "up"
+      ],
+      [
+        "FW-HQ",
+        "GigabitEthernet1/1 to R5",
+        "up"
+      ],
+      [
+        "FW-HQ",
+        "GigabitEthernet1/2 to CE-HQ",
+        "up"
+      ],
+      [
+        "CE-HQ",
+        "GigabitEthernet0/1 to ISP-A",
+        "up"
+      ],
+      [
+        "CE-CHI",
+        "GigabitEthernet0/1 to ISP-A",
+        "up"
+      ],
+      [
+        "CE-DAL",
+        "GigabitEthernet0/1 to ISP-A",
+        "up"
+      ],
+      [
+        "R6",
+        "GigabitEthernet0/0 to ISP-A",
+        "up"
+      ],
+      [
+        "CE-HQ",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "CE-CHI",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "CE-DAL",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "R6",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/1 to PC1",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/2 to PC2",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/3 to PC3",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/4 to PC4",
+        "up"
+      ],
+      [
+        "SW2",
+        "FastEthernet0/1 to SRV3",
+        "up"
+      ],
+      [
+        "SW2",
+        "FastEthernet0/2 to SRV4",
+        "up"
+      ],
+      [
+        "SW2",
+        "FastEthernet0/3 to SRV5",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/1 to SRV1",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/2 to SRV2",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/3 to SRV6",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/21 to HUB-CHI",
+        "up"
+      ],
+      [
+        "SW4",
+        "FastEthernet0/1 to PC5",
+        "up"
+      ],
+      [
+        "SW4",
+        "FastEthernet0/2 to PC6",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/22 to HUB-DAL",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/1 to PC7",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/2 to PC8",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/23 to IPS-HQ",
+        "up"
+      ],
+      [
+        "SW7",
+        "FastEthernet0/1 to SOC",
+        "up"
+      ],
+      [
+        "SW7",
+        "FastEthernet0/2 to SIEM",
+        "up"
+      ],
+      [
+        "SW7",
+        "FastEthernet0/3 to NMS",
+        "up"
+      ],
+      [
+        "SW6",
+        "FastEthernet0/1 to LT1",
+        "up"
+      ],
+      [
+        "SW6",
+        "FastEthernet0/2 to LT2",
+        "up"
+      ],
+      [
+        "SW6",
+        "FastEthernet0/3 to PC9",
+        "up"
+      ],
+      [
+        "R1",
+        "GigabitEthernet0/0 to SW1",
+        "up"
+      ],
+      [
+        "R2",
+        "GigabitEthernet0/0 to SW1",
+        "up"
+      ],
+      [
+        "R1",
+        "GigabitEthernet0/1 to SW2",
+        "up"
+      ],
+      [
+        "R2",
+        "GigabitEthernet0/1 to SW2",
+        "up"
+      ],
+      [
+        "R1",
+        "GigabitEthernet0/2 to SW3",
+        "up"
+      ],
+      [
+        "R2",
+        "GigabitEthernet0/2 to SW3",
+        "up"
+      ],
+      [
+        "R6",
+        "GigabitEthernet0/1 to SW6",
+        "up"
+      ],
+      [
+        "IPS-HQ",
+        "GigabitEthernet0/0/2 to SW7",
+        "up"
+      ],
+      [
+        "CE-HQ",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "ISP-A",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "CE-CHI",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "CE-DAL",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "R6",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "ISP-B",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "SIEM",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "NMS",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV1",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV2",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV6",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV3",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV4",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV5",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SIEM",
+        "SYSLOG",
+        "down"
+      ]
+    ],
+    "syslog": []
+  },
+  {
+    "time": "2026-12-16T09:43:07.302Z",
+    "entries": 54,
+    "inspected": 0,
+    "ignored": 0,
+    "monitor": [
+      [
+        "SW4",
+        "FastEthernet0/23 to FW-CHI",
+        "up"
+      ],
+      [
+        "SW4",
+        "FastEthernet0/24 to FW-CHI",
+        "up"
+      ],
+      [
+        "FW-CHI",
+        "GigabitEthernet1/3 to R3",
+        "up"
+      ],
+      [
+        "R3",
+        "GigabitEthernet0/0/1 to CE-CHI",
+        "up"
+      ],
+      [
+        "HUB-CHI",
+        "GigabitEthernet0/0/1 to CE-HQ",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/23 to FW-DAL",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/24 to FW-DAL",
+        "up"
+      ],
+      [
+        "FW-DAL",
+        "GigabitEthernet1/3 to R4",
+        "up"
+      ],
+      [
+        "R4",
+        "GigabitEthernet0/0/1 to CE-DAL",
+        "up"
+      ],
+      [
+        "HUB-DAL",
+        "GigabitEthernet0/0/1 to CE-HQ",
+        "up"
+      ],
+      [
+        "R5",
+        "GigabitEthernet0/0 to IPS-HQ",
+        "up"
+      ],
+      [
+        "FW-HQ",
+        "GigabitEthernet1/1 to R5",
+        "up"
+      ],
+      [
+        "FW-HQ",
+        "GigabitEthernet1/2 to CE-HQ",
+        "up"
+      ],
+      [
+        "CE-HQ",
+        "GigabitEthernet0/1 to ISP-A",
+        "up"
+      ],
+      [
+        "CE-CHI",
+        "GigabitEthernet0/1 to ISP-A",
+        "up"
+      ],
+      [
+        "CE-DAL",
+        "GigabitEthernet0/1 to ISP-A",
+        "up"
+      ],
+      [
+        "R6",
+        "GigabitEthernet0/0 to ISP-A",
+        "up"
+      ],
+      [
+        "CE-HQ",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "CE-CHI",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "CE-DAL",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "R6",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/1 to PC1",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/2 to PC2",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/3 to PC3",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/4 to PC4",
+        "up"
+      ],
+      [
+        "SW2",
+        "FastEthernet0/1 to SRV3",
+        "up"
+      ],
+      [
+        "SW2",
+        "FastEthernet0/2 to SRV4",
+        "up"
+      ],
+      [
+        "SW2",
+        "FastEthernet0/3 to SRV5",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/1 to SRV1",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/2 to SRV2",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/3 to SRV6",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/21 to HUB-CHI",
+        "up"
+      ],
+      [
+        "SW4",
+        "FastEthernet0/1 to PC5",
+        "up"
+      ],
+      [
+        "SW4",
+        "FastEthernet0/2 to PC6",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/22 to HUB-DAL",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/1 to PC7",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/2 to PC8",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/23 to IPS-HQ",
+        "up"
+      ],
+      [
+        "SW7",
+        "FastEthernet0/1 to SOC",
+        "up"
+      ],
+      [
+        "SW7",
+        "FastEthernet0/2 to SIEM",
+        "up"
+      ],
+      [
+        "SW7",
+        "FastEthernet0/3 to NMS",
+        "up"
+      ],
+      [
+        "SW6",
+        "FastEthernet0/1 to LT1",
+        "up"
+      ],
+      [
+        "SW6",
+        "FastEthernet0/2 to LT2",
+        "up"
+      ],
+      [
+        "SW6",
+        "FastEthernet0/3 to PC9",
+        "up"
+      ],
+      [
+        "R1",
+        "GigabitEthernet0/0 to SW1",
+        "up"
+      ],
+      [
+        "R2",
+        "GigabitEthernet0/0 to SW1",
+        "up"
+      ],
+      [
+        "R1",
+        "GigabitEthernet0/1 to SW2",
+        "up"
+      ],
+      [
+        "R2",
+        "GigabitEthernet0/1 to SW2",
+        "up"
+      ],
+      [
+        "R1",
+        "GigabitEthernet0/2 to SW3",
+        "up"
+      ],
+      [
+        "R2",
+        "GigabitEthernet0/2 to SW3",
+        "up"
+      ],
+      [
+        "R6",
+        "GigabitEthernet0/1 to SW6",
+        "up"
+      ],
+      [
+        "IPS-HQ",
+        "GigabitEthernet0/0/2 to SW7",
+        "up"
+      ],
+      [
+        "CE-HQ",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "ISP-A",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "CE-CHI",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "CE-DAL",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "R6",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "ISP-B",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "SIEM",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "NMS",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV1",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV2",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV6",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV3",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV4",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV5",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SIEM",
+        "SYSLOG",
+        "up"
+      ]
+    ],
+    "syslog": []
+  },
+  {
+    "time": "2026-12-16T09:43:25.503Z",
+    "entries": 75,
+    "inspected": 21,
+    "ignored": 0,
+    "monitor": [
+      [
+        "SW4",
+        "FastEthernet0/23 to FW-CHI",
+        "up"
+      ],
+      [
+        "SW4",
+        "FastEthernet0/24 to FW-CHI",
+        "up"
+      ],
+      [
+        "FW-CHI",
+        "GigabitEthernet1/3 to R3",
+        "up"
+      ],
+      [
+        "R3",
+        "GigabitEthernet0/0/1 to CE-CHI",
+        "up"
+      ],
+      [
+        "HUB-CHI",
+        "GigabitEthernet0/0/1 to CE-HQ",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/23 to FW-DAL",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/24 to FW-DAL",
+        "up"
+      ],
+      [
+        "FW-DAL",
+        "GigabitEthernet1/3 to R4",
+        "up"
+      ],
+      [
+        "R4",
+        "GigabitEthernet0/0/1 to CE-DAL",
+        "up"
+      ],
+      [
+        "HUB-DAL",
+        "GigabitEthernet0/0/1 to CE-HQ",
+        "up"
+      ],
+      [
+        "R5",
+        "GigabitEthernet0/0 to IPS-HQ",
+        "up"
+      ],
+      [
+        "FW-HQ",
+        "GigabitEthernet1/1 to R5",
+        "up"
+      ],
+      [
+        "FW-HQ",
+        "GigabitEthernet1/2 to CE-HQ",
+        "up"
+      ],
+      [
+        "CE-HQ",
+        "GigabitEthernet0/1 to ISP-A",
+        "up"
+      ],
+      [
+        "CE-CHI",
+        "GigabitEthernet0/1 to ISP-A",
+        "up"
+      ],
+      [
+        "CE-DAL",
+        "GigabitEthernet0/1 to ISP-A",
+        "up"
+      ],
+      [
+        "R6",
+        "GigabitEthernet0/0 to ISP-A",
+        "up"
+      ],
+      [
+        "CE-HQ",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "CE-CHI",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "CE-DAL",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "R6",
+        "GigabitEthernet0/2 to ISP-B",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/1 to PC1",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/2 to PC2",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/3 to PC3",
+        "up"
+      ],
+      [
+        "SW1",
+        "FastEthernet0/4 to PC4",
+        "up"
+      ],
+      [
+        "SW2",
+        "FastEthernet0/1 to SRV3",
+        "up"
+      ],
+      [
+        "SW2",
+        "FastEthernet0/2 to SRV4",
+        "up"
+      ],
+      [
+        "SW2",
+        "FastEthernet0/3 to SRV5",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/1 to SRV1",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/2 to SRV2",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/3 to SRV6",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/21 to HUB-CHI",
+        "up"
+      ],
+      [
+        "SW4",
+        "FastEthernet0/1 to PC5",
+        "up"
+      ],
+      [
+        "SW4",
+        "FastEthernet0/2 to PC6",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/22 to HUB-DAL",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/1 to PC7",
+        "up"
+      ],
+      [
+        "SW5",
+        "FastEthernet0/2 to PC8",
+        "up"
+      ],
+      [
+        "SW3",
+        "FastEthernet0/23 to IPS-HQ",
+        "up"
+      ],
+      [
+        "SW7",
+        "FastEthernet0/1 to SOC",
+        "up"
+      ],
+      [
+        "SW7",
+        "FastEthernet0/2 to SIEM",
+        "up"
+      ],
+      [
+        "SW7",
+        "FastEthernet0/3 to NMS",
+        "up"
+      ],
+      [
+        "SW6",
+        "FastEthernet0/1 to LT1",
+        "up"
+      ],
+      [
+        "SW6",
+        "FastEthernet0/2 to LT2",
+        "up"
+      ],
+      [
+        "SW6",
+        "FastEthernet0/3 to PC9",
+        "up"
+      ],
+      [
+        "R1",
+        "GigabitEthernet0/0 to SW1",
+        "up"
+      ],
+      [
+        "R2",
+        "GigabitEthernet0/0 to SW1",
+        "up"
+      ],
+      [
+        "R1",
+        "GigabitEthernet0/1 to SW2",
+        "up"
+      ],
+      [
+        "R2",
+        "GigabitEthernet0/1 to SW2",
+        "up"
+      ],
+      [
+        "R1",
+        "GigabitEthernet0/2 to SW3",
+        "up"
+      ],
+      [
+        "R2",
+        "GigabitEthernet0/2 to SW3",
+        "up"
+      ],
+      [
+        "R6",
+        "GigabitEthernet0/1 to SW6",
+        "up"
+      ],
+      [
+        "IPS-HQ",
+        "GigabitEthernet0/0/2 to SW7",
+        "up"
+      ],
+      [
+        "CE-HQ",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "ISP-A",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "CE-CHI",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "CE-DAL",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "R6",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "ISP-B",
+        "OSPF 13",
+        "up"
+      ],
+      [
+        "SIEM",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "NMS",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV1",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV2",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV6",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV3",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV4",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SRV5",
+        "HTTPS",
+        "up"
+      ],
+      [
+        "SIEM",
+        "SYSLOG",
+        "up"
+      ]
+    ],
+    "syslog": [
+      [
+        "R1",
+        "configuration",
+        "configuration"
+      ],
+      [
+        "R2",
+        "configuration",
+        "configuration"
+      ],
+      [
+        "R5",
+        "configuration",
+        "configuration"
+      ],
+      [
+        "HUB-CHI",
+        "configuration",
+        "configuration"
+      ],
+      [
+        "HUB-DAL",
+        "configuration",
+        "configuration"
+      ],
+      [
+        "IPS-HQ",
+        "configuration",
+        "configuration"
+      ],
+      [
+        "HUB-CHI",
+        "signature 2004",
+        "ips_alert"
+      ],
+      [
+        "HUB-CHI",
+        "signature 2004",
+        "ips_alert"
+      ],
+      [
+        "HUB-CHI",
+        "signature 2004",
+        "ips_alert"
+      ],
+      [
+        "HUB-CHI",
+        "signature 2004",
+        "ips_alert"
+      ],
+      [
+        "HUB-CHI",
+        "signature 2004",
+        "ips_alert"
+      ],
+      [
+        "HUB-DAL",
+        "signature 2004",
+        "ips_alert"
+      ],
+      [
+        "HUB-DAL",
+        "signature 2004",
+        "ips_alert"
+      ],
+      [
+        "HUB-DAL",
+        "signature 2004",
+        "ips_alert"
+      ],
+      [
+        "HUB-DAL",
+        "signature 2004",
+        "ips_alert"
+      ],
+      [
+        "HUB-DAL",
+        "signature 2004",
+        "ips_alert"
+      ],
+      [
+        "IPS-HQ",
+        "signature 2004",
+        "ips_alert"
+      ],
+      [
+        "IPS-HQ",
+        "signature 2004",
+        "ips_alert"
+      ],
+      [
+        "IPS-HQ",
+        "signature 2004",
+        "ips_alert"
+      ],
+      [
+        "IPS-HQ",
+        "signature 2004",
+        "ips_alert"
+      ],
+      [
+        "IPS-HQ",
+        "signature 2004",
+        "ips_alert"
+      ]
+    ]
+  }
+]
