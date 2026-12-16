@@ -71,7 +71,7 @@ func TestClassifiedReleaseAndContainment(t *testing.T) {
 	if get().status != 200 {
 		t.Fatal("valid pre-containment read failed")
 	}
-	cmd := exec.Command("python3", "../ops.py", "quarantine", filepath.Join(h.dir, "devices.json"), h.device.thumb, "--apply")
+	cmd := exec.Command("python3", "../ops.py", "quarantine", "--apply", "--", filepath.Join(h.dir, "devices.json"), h.device.thumb)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("containment: %s: %v", out, err)
 	}
@@ -155,7 +155,7 @@ func TestExpiredSnapshotCannotBeFreshenedByQuarantine(t *testing.T) {
 	h.snapshot.UpdatedAt = time.Now().Add(-time.Hour).Unix()
 	h.writeSnapshot(t, h.snapshot)
 	file := filepath.Join(h.dir, "devices.json")
-	cmd := exec.Command("python3", "../ops.py", "quarantine", file, h.device.thumb, "--apply")
+	cmd := exec.Command("python3", "../ops.py", "quarantine", "--apply", "--", file, h.device.thumb)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("quarantine: %s: %v", out, err)
 	}

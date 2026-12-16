@@ -8,12 +8,15 @@ from ipaddress import IPv4Address, IPv4Interface, IPv4Network
 from itertools import combinations
 from pathlib import Path
 
+from fabric import G0, G1, fabric, policies
+
 BUILD = Path("build")
 PLAN = BUILD / "plan.json"
 PORTS = {
     "2911": r"GigabitEthernet0/[0-2]",
     "2960-24TT": r"(?:FastEthernet0/(?:[1-9]|1[0-9]|2[0-4])|GigabitEthernet0/[12])",
     "PC-PT": "FastEthernet0",
+    "Laptop-PT": "FastEthernet0",
     "Server-PT": "FastEthernet0",
 }
 
@@ -28,19 +31,31 @@ def check_intent(intent):
     private = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
     require(site.prefixlen == 16 and any(site.subnet_of(IPv4Network(p)) for p in private),
             "site_cidr must be a private /16")
-    ids = intent["lan_ids"]
-    require(isinstance(ids, list) and len(ids) == 9 and
-            all(type(v) is int and 2 <= v <= 99 for v in ids) and
-            len(set(ids)) == len(ids), "lan_ids: expected nine distinct VLANs, 2 through 99")
-    require(type(intent["wan_count"]) is int and intent["wan_count"] == 0, "wan_count: no WAN")
+    offices = intent["branches"]
+    external = intent["external"]
+    require([b["site"] for b in offices] == ["chicago", "dallas"] and
+            all(len(b["vlans"]) == 2 for b in offices), "branches: two named sites with two roles each")
+    require(len(intent["lan_ids"]) == 9 and len(external["vlans"]) == 3, "lan_ids: bad segment count")
+    allocation = allocation_for(intent)
+    ids = allocation["lan_ids"] + allocation["handoffs"] + allocation["external_vlans"]
+    require(all(type(v) is int and 2 <= v <= 99 for v in ids) and
+            len(set(ids)) == len(ids), "lan_ids: use distinct VLANs in the range 2-99")
+    require(IPv4Network(external["workers_cidr"]) == IPv4Network("192.0.2.0/24") and
+            IPv4Network(external["published_cidr"]) == IPv4Network("198.51.100.0/24") and
+            IPv4Network(external["isp_cidr"]).prefixlen == 30 and
+            IPv4Network(external["isp_cidr"]).subnet_of(IPv4Network("203.0.113.0/24")),
+            "external: use only the reserved client, publication and transit ranges")
     priority = intent["priorities"]
     require(set(priority) == {"R1", "R2"} and all(type(n) is int for n in priority.values())
             and 1 <= priority["R2"] < priority["R1"] <= 255, "priorities: R1 must be preferred")
     grants = intent["grants"]
     require(len(grants) == 3, "grants: expected one application per trusted network")
-    labels = [g[k] for g in grants for k in ("role", "service")] + ["guest", "edge-a", "edge-b"]
+    labels = [g[k] for g in grants for k in ("role", "service")] + ["guest", "edge-a", "edge-b", "portal"]
     require(all(isinstance(s, str) and re.fullmatch("[a-z][a-z0-9-]{0,23}", s) for s in labels)
             and len(set(labels)) == len(labels), "grants: ambiguous or invalid role/service")
+    require([(g["role"], g["service"]) for g in grants] ==
+            [("finance", "ledger"), ("operations", "stock"), ("it-admin", "console")],
+            "grants: only the first two named roles may be extended outside HQ")
     require(all(re.fullmatch("[a-z][a-z0-9-]{0,47}", g["classification"]) for g in grants),
             "classification: use a distinct handling label for each service")
     require(len({g["classification"] for g in grants}) == len(grants), "classification: duplicate")
@@ -54,107 +69,35 @@ def check_intent(intent):
             identity["issuer"].startswith("https://"), "identity: expected HTTPS issuer, audience and client_id")
 
 
+def allocation_for(intent):
+    external = intent["external"]
+    return dict(site_cidr=intent["site_cidr"],
+                lan_ids=intent["lan_ids"] + [intent["portal_vlan"]] +
+                [v for b in intent["branches"] for v in b["vlans"]],
+                handoffs=[b["handoff"] for b in intent["branches"]] + [external["handoff"]],
+                external_vlans=external["vlans"], workers_cidr=external["workers_cidr"],
+                isp_cidr=external["isp_cidr"], published_cidr=external["published_cidr"])
+
+
 def prefixes_for(intent):
     check_intent(intent)
     terraform = ["terraform", "-chdir=ipam"]
     subprocess.run([*terraform, "init", "-backend=false", "-input=false"], check=True)
-    allocation = {k: intent[k] for k in ("site_cidr", "lan_ids", "wan_count")}
+    allocation = allocation_for(intent)
     result = subprocess.run([*terraform, "console", "-var=intent=" + json.dumps(allocation)],
                             input="jsonencode(local.prefixes)\n",
                             text=True, stdout=subprocess.PIPE, check=True)
     prefixes = json.loads(json.loads(result.stdout))
-    require(set(prefixes["lan"]) == {str(v) for v in intent["lan_ids"]} and
-            len(prefixes["wan"]) == intent["wan_count"], "prefix inventory")
-    lans = [IPv4Network(c) for c in prefixes["lan"].values()]
-    wans = [IPv4Network(c) for c in prefixes["wan"]]
-    require(all(net.prefixlen == 24 for net in lans) and
-            all(net.prefixlen == 30 for net in wans), "segment size")
-    for a, b in combinations(lans + wans, 2):
+    sizes = {str(v): size for key, size in (("lan_ids", 24), ("handoffs", 29), ("external_vlans", 26))
+             for v in allocation[key]}
+    lans = {v: IPv4Network(c) for v, c in prefixes["lan"].items()}
+    require({v: n.prefixlen for v, n in lans.items()} == sizes and
+            prefixes["wan"] == [allocation["isp_cidr"]] and
+            prefixes["published"] == allocation["published_cidr"], "prefix inventory or segment size")
+    nets = [*lans.values(), IPv4Network(prefixes["wan"][0]), IPv4Network(prefixes["published"])]
+    for a, b in combinations(nets, 2):
         require(not a.overlaps(b), f"overlapping segments: {a} and {b}")
     return prefixes
-
-
-def variables(intent, prefixes):
-    grants = intent["grants"]
-    labels = ([g["role"] for g in grants] + ["guest", "edge-a", "edge-b"] +
-              [g["service"] for g in grants])
-    ids = intent["lan_ids"]
-    sides = [
-        dict(switch="SW1", parent="GigabitEthernet0/0", x=448, vlans=ids[:4]),
-        dict(switch="SW2", parent="GigabitEthernet0/1", x=1422, vlans=ids[4:]),
-    ]
-    zones = []
-    for index, (vid, label) in enumerate(zip(ids, labels, strict=True)):
-        user = index < 4
-        side = sides[0 if user else 1]
-        port = index + 1 if user else index - 3
-        net = IPv4Network(prefixes["lan"][str(vid)])
-        zones.append(dict(id=vid, label=label, device=("PC" if user else "SRV") + str(port),
-                          user=user, parent=side["parent"], switch=side["switch"],
-                          port=f"FastEthernet0/{port}", x=(125 + 215 * index if user else 998 + 212 * (index - 4)),
-                          cidr=str(net), vip=str(net[1]), R1=str(net[2]), R2=str(net[3]),
-                          host=str(net[11 if user else 10])))
-    commands = {r: router_config(zones, r, p) for r, p in intent["priorities"].items()}
-    for side in sides:
-        commands[side["switch"]] = switch_config(len(side["vlans"]))
-    return dict(zones=zones, sides=sides, commands=commands)
-
-
-def rules(zones, zone, peer):
-    # Permit the peer's HSRPv1 hellos, and a local VIP probe for troubleshooting.
-    addr = zone["host"]
-    yield f"udp host {zone[peer]} host 224.0.0.2 eq 1985"
-    yield f"icmp host {addr} host {zone['vip']} echo"
-    clients, edges, origins = zones[:3], zones[4:6], zones[6:]
-    if zone in clients or zone in edges:
-        for target in (edges if zone in clients else origins):
-            yield f"tcp host {addr} host {target['host']} eq 443"
-    if zone in edges or zone in origins:
-        for source in (clients if zone in edges else edges):
-            yield f"tcp host {addr} eq 443 host {source['host']} established"
-
-
-def router_config(zones, router, priority):
-    result = []
-    peer = "R2" if router == "R1" else "R1"
-    for z in zones:
-        vid = z["id"]
-        acl = 100 + vid
-        result.extend(f"access-list {acl} permit {rule}" for rule in rules(zones, z, peer))
-        result.extend([f"access-list {acl} deny ip any any", f"interface {z['parent']}.{vid}",
-                       f"standby {vid} ip {z['vip']}", f"standby {vid} priority {priority}",
-                       f"standby {vid} preempt", f"ip access-group {acl} in", "exit"])
-    return result + ["interface GigabitEthernet0/2", "shutdown", "exit",
-                     "line vty 0 4", "transport input none", "exit"]
-
-
-def switch_config(count):
-    result = []
-    for i in range(1, count + 1):
-        result.extend([f"interface FastEthernet0/{i}", "spanning-tree portfast",
-                       "spanning-tree bpduguard enable", "switchport port-security",
-                       "switchport port-security maximum 1", "switchport port-security violation shutdown",
-                       "no cdp enable", "exit"])
-    return result + [f"interface range FastEthernet0/{count + 1} - 24", "shutdown", "exit",
-                     "line vty 0 15", "transport input none", "exit"]
-
-
-def policies(intent, zones):
-    apps = []
-    for grant, client, origin in zip(intent["grants"], zones[:3], zones[6:], strict=True):
-        apps.append(dict(path="/" + grant["service"], role=grant["role"], source=client["cidr"],
-                         scope=grant["service"] + ":read", origin="https://" + origin["host"]))
-    return {z["label"]: dict(intent["identity"], listen=z["host"] + ":443", apps=apps)
-            for z in zones[4:6]}
-
-
-def origin_policies(intent, zones):
-    return {
-        f"origin-{g['service']}": dict(listen=z["host"] + ":443", path="/" + g["service"],
-                                      role=g["role"], classification=g["classification"],
-                                      connectors=intent["connector_uris"])
-        for g, z in zip(intent["grants"], zones[6:], strict=True)
-    }
 
 
 def validate_plan(plan, prefixes, intent):
@@ -207,51 +150,55 @@ def validate_plan(plan, prefixes, intent):
         for line in lines:
             require(isinstance(line, str) and line.strip() and line.splitlines() == [line],
                     f"{name}.extra_cli: expected one IOS command per item")
-    for cidr in prefixes["lan"].values():
-        vip = IPv4Network(cidr)[1]
-        require(vip not in addresses and all(any(line.startswith("standby ") and
-                line.endswith(f" ip {vip}") for line in plan["extra_cli"][r])
-                for r in ("R1", "R2")), f"HSRP gateway: {vip}")
-        gateways.add(vip)
-    for name, d in devices.items():
-        if d["model"] in ("PC-PT", "Server-PT"):
-            host = assigned[name, "FastEthernet0"]
-            require(d.get("gateway"), f"{name}.gateway: missing")
-            gateway = IPv4Address(d["gateway"])
-            require(gateway in host.network and gateway in gateways, f"{name}.gateway: {gateway}")
-
-
-    expected = variables(intent, prefixes)
+    expected = fabric(intent, prefixes)
     zones = expected["zones"]
-    require(len(devices) == 4 + len(zones) and len(peers) == 2 * (4 + len(zones)),
-            "inventory: unexpected devices or links")
-    require(plan["extra_cli"] == expected["commands"], "policy: ACL, HSRP or hardening drift")
+    require(set(devices) == set(expected["routers"]) | set(expected["switches"]) |
+            {z["device"] for z in zones}, "inventory: unexpected devices")
+    require(plan["extra_cli"] == expected["commands"], "policy: ACL, HSRP, NAT or hardening drift")
     require(plan["vlans"] == [dict(vlan_id=z["id"], name=z["label"], subnet=z["cidr"]) for z in zones],
             "vlans: inconsistent segmentation")
-    require(len(plan["access_ports"]) == len(zones) and len(plan["trunks"]) == 4 and
-            len(plan["subinterfaces"]) == 2 * len(zones), "unexpected port assignments")
+    require(len(plan["access_ports"]) == len(zones), "access ports: unexpected number")
+    require(plan["trunks"] == expected["trunks"], "trunks: unexpected network or attachment")
+    require(plan["subinterfaces"] == expected["subs"], "subinterfaces: wrong VLAN, address or router")
+    for r, ports in expected["routers"].items():
+        require(devices[r]["model"] == "2911" and devices[r]["interfaces"] == ports,
+                f"{r}.interfaces: invalid assignment")
+    for name in expected["switches"]:
+        require(devices[name]["model"] == "2960-24TT" and not devices[name]["interfaces"],
+                f"{name}.interfaces: invalid switch")
     for z in zones:
-        device = devices[z["device"]]
-        port = (z["switch"], z["port"])
-        require(peers[port] == (z["device"], "FastEthernet0") and
-                dict(switch=port[0], port=port[1], vlan_id=z["id"]) in plan["access_ports"] and
-                device["vlan"] == z["id"] and device["gateway"] == z["vip"] and
-                device["interfaces"] == {"FastEthernet0": z["host"] + "/24"},
-                f"{z['device']}.vlan: wrong address, VIP or access port")
-        for r in ("R1", "R2"):
-            cidr = z[r] + "/24"
-            require(dict(router=r, parent_port=z["parent"], vlan_id=z["id"], ip_cidr=cidr,
-                         encapsulation="dot1Q") in plan["subinterfaces"] and
-                    devices[r]["interfaces"][f"{z['parent']}.{z['id']}"] == cidr,
-                    f"{r}.subinterfaces: VLAN {z['id']}")
-    for side in expected["sides"]:
-        for port, router in enumerate(("R1", "R2"), 1):
-            uplink = f"GigabitEthernet0/{port}"
-            require(peers[side["switch"], uplink] == (router, side["parent"]) and
-                    dict(switch=side["switch"], port=uplink, allowed_vlans=side["vlans"],
-                         native_vlan=1, encapsulation="dot1q") in plan["trunks"],
-                    f"{side['switch']}.trunks: unexpected network or attachment")
-    for key in ("static_routes", "dhcp_pools", "ospf_configs", "eigrp_configs", "rip_configs", "modules"):
+        name = z["device"]
+        d = devices[name]
+        gateway = IPv4Address(z["gateway"])
+        if z["switch"] in ("SW1", "SW2", "SW3"):
+            require(gateway not in addresses, f"HSRP gateway: {gateway}")
+            gateways.add(gateway)
+        require(peers.get((z["switch"], z["port"])) == (name, z["peer"]) and
+                dict(switch=z["switch"], port=z["port"], vlan_id=z["id"]) in plan["access_ports"],
+                f"{name}.vlan: wrong access port")
+        if z["kind"] == "handoff":
+            continue
+        host = assigned[name, "FastEthernet0"]
+        require(d.get("gateway") and IPv4Address(d["gateway"]) in host.network and
+                IPv4Address(d["gateway"]) in gateways, f"{name}.gateway: wrong segment")
+        model = {"worker": "Laptop-PT", "edge": "Server-PT", "portal": "Server-PT",
+                 "origin": "Server-PT"}.get(z["kind"], "PC-PT")
+        require(d["model"] == model and d["vlan"] == z["id"] and d["gateway"] == z["gateway"] and
+                str(host.ip) == z["host"] and str(host.network) == z["cidr"],
+                f"{name}.vlan: wrong address, model or VIP")
+    require(len(plan["links"]) == len(zones) + len(expected["uplinks"]) + 1 and
+            all(link in plan["links"] for link in expected["uplinks"]) and
+            peers.get(("R5", G1)) == ("R6", G0) and
+            all(l["cable"] == ("cross" if {l["device_a"], l["device_b"]} == {"R5", "R6"} else "straight")
+                for l in plan["links"]), "links: incorrect WAN or trunk")
+    for route in plan["static_routes"]:
+        router = route["router"]
+        hop = IPv4Address(route["next_hop"])
+        require(hop in gateways and any(hop in addr.network and addr.ip != hop
+                                        for (r, _), addr in assigned.items() if r == router),
+                f"{router}.next_hop: not directly reachable")
+    require(plan["static_routes"] == expected["routes"], "static_routes: unauthorized destination or hop")
+    for key in ("dhcp_pools", "ospf_configs", "eigrp_configs", "rip_configs", "modules"):
         require(not plan[key], f"{key}: unexpected service or route")
 
 
@@ -266,8 +213,8 @@ def main():
         intent = json.loads(Path("intent.json").read_text())
         prefixes = prefixes_for(intent)
         path = PLAN if building else args.plan
-        values = variables(intent, prefixes)
-        policy = policies(intent, values["zones"]) | origin_policies(intent, values["zones"])
+        values = fabric(intent, prefixes)
+        policy = policies(intent, {z["device"]: z for z in values["zones"]})
         if building:
             BUILD.mkdir(exist_ok=True)
             (BUILD / "vars.json").write_text(json.dumps(values, indent=2))
@@ -285,7 +232,8 @@ def main():
             require(json.loads(target.read_text()) == data, f"{name}: policy drift")
     except (ValueError, TypeError, KeyError, OSError, subprocess.CalledProcessError) as exc:
         if building:
-            for name in (PLAN, BUILD / "edge-a.json", BUILD / "edge-b.json", *BUILD.glob("origin-*.json")):
+            for name in (PLAN, BUILD / "edge-a.json", BUILD / "edge-b.json", BUILD / "portal.json",
+                         *BUILD.glob("origin-*.json")):
                 name.unlink(missing_ok=True)
         parser.error(str(exc))
     print(f"Validated {path}: {len(plan['devices'])} devices, {len(plan['links'])} links")

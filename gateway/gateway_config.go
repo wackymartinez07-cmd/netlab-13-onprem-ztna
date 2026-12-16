@@ -19,23 +19,29 @@ import (
 	"time"
 )
 
-type gatewayApp struct {
-	Path   string `json:"path"`
-	Role   string `json:"role"`
-	Source string `json:"source"`
-	Scope  string `json:"scope"`
-	Origin string `json:"origin"`
-
+type gatewaySource struct {
+	Site    string `json:"site"`
+	Prefix  string `json:"prefix"`
 	network netip.Prefix
-	origin  *url.URL
+}
+
+type gatewayApp struct {
+	Path    string          `json:"path"`
+	Role    string          `json:"role"`
+	Sources []gatewaySource `json:"sources"`
+	Scope   string          `json:"scope"`
+	Origin  string          `json:"origin"`
+
+	origin *url.URL
 }
 
 type gatewayPolicy struct {
-	Listen   string       `json:"listen"`
-	Issuer   string       `json:"issuer"`
-	Audience string       `json:"audience"`
-	ClientID string       `json:"client_id"`
-	Apps     []gatewayApp `json:"apps"`
+	Listen      string       `json:"listen"`
+	PublishedIP string       `json:"published_ip"`
+	Issuer      string       `json:"issuer"`
+	Audience    string       `json:"audience"`
+	ClientID    string       `json:"client_id"`
+	Apps        []gatewayApp `json:"apps"`
 }
 
 func gatewayIdentity(s string) bool {
@@ -103,7 +109,7 @@ func gatewayLoadPolicy(dir string) (*gatewayPolicy, error) {
 	if err := gatewayDecodeJSON(data, &policy); err != nil {
 		return nil, fmt.Errorf("decode policy: %w", err)
 	}
-	if err := gatewayFields(data, "listen", "issuer", "audience", "client_id", "apps"); err != nil {
+	if err := gatewayFields(data, "listen", "published_ip", "issuer", "audience", "client_id", "apps"); err != nil {
 		return nil, fmt.Errorf("policy: %w", err)
 	}
 	var raw struct {
@@ -123,6 +129,9 @@ func gatewayLoadPolicy(dir string) (*gatewayPolicy, error) {
 	if err != nil || !listenIP.Is4() || !(listenIP.IsPrivate() || listenIP.IsLoopback()) {
 		return nil, errors.New("listen address must be an explicit IP")
 	}
+	if !publicationAddress(policy.PublishedIP) {
+		return nil, errors.New("invalid published IP")
+	}
 	portNumber, err := strconv.Atoi(port)
 	if err != nil || portNumber < 1 || portNumber > 65535 {
 		return nil, errors.New("invalid listen port")
@@ -135,33 +144,76 @@ func gatewayLoadPolicy(dir string) (*gatewayPolicy, error) {
 		return nil, errors.New("invalid issuer, audience, or client ID")
 	}
 	paths := make(map[string]bool, len(policy.Apps))
+	var networks []netip.Prefix
 	for i := range policy.Apps {
 		app := &policy.Apps[i]
-		if err := gatewayFields(raw.Apps[i], "path", "role", "source", "scope", "origin"); err != nil {
+		if err := gatewayFields(raw.Apps[i], "path", "role", "sources", "scope", "origin"); err != nil {
 			return nil, fmt.Errorf("application %d: %w", i, err)
 		}
 		if !gatewayPath(app.Path) || paths[app.Path] || !gatewayIdentity(app.Role) || !gatewayIdentity(app.Scope) {
 			return nil, fmt.Errorf("application %d has an invalid path, role, or scope", i)
 		}
 		paths[app.Path] = true
-		prefix, err := netip.ParsePrefix(app.Source)
-		if err != nil || prefix != prefix.Masked() || !prefix.Addr().Is4() ||
-			!((prefix.Addr().IsPrivate() && prefix.Bits() >= 16) ||
-				(prefix.Addr().IsLoopback() && prefix.Bits() >= 8)) {
-			return nil, fmt.Errorf("application %d has an invalid source prefix", i)
-		}
 		for _, other := range policy.Apps[:i] {
-			if prefix.Overlaps(other.network) || app.Role == other.Role || app.Scope == other.Scope || app.Origin == other.Origin {
-				return nil, fmt.Errorf("application %d shares a role, scope, network or origin", i)
+			if app.Role == other.Role || app.Scope == other.Scope || app.Origin == other.Origin {
+				return nil, fmt.Errorf("application %d shares a role, scope or origin", i)
 			}
 		}
-		app.network = prefix
+		var rawApp struct {
+			Sources []json.RawMessage `json:"sources"`
+		}
+		if err := json.Unmarshal(raw.Apps[i], &rawApp); err != nil || len(app.Sources) == 0 || len(app.Sources) > 4 {
+			return nil, fmt.Errorf("application %d has invalid sources", i)
+		}
+		sites := make(map[string]bool, len(app.Sources))
+		for j := range app.Sources {
+			source := &app.Sources[j]
+			if err := gatewayFields(rawApp.Sources[j], "site", "prefix"); err != nil {
+				return nil, fmt.Errorf("application %d source %d: %w", i, j, err)
+			}
+			switch source.Site {
+			case "hq", "chicago", "dallas", "remote":
+			default:
+				return nil, fmt.Errorf("application %d source %d has an invalid site", i, j)
+			}
+			if sites[source.Site] || ((app.Path == "/console" || app.Role == "it-admin") && source.Site != "hq") {
+				return nil, fmt.Errorf("application %d source %d has a duplicate or unauthorized site", i, j)
+			}
+			sites[source.Site] = true
+			prefix, err := netip.ParsePrefix(source.Prefix)
+			if err != nil || prefix != prefix.Masked() || !prefix.Addr().Is4() {
+				return nil, fmt.Errorf("application %d source %d has an invalid prefix", i, j)
+			}
+			address := prefix.Addr()
+			if source.Site == "remote" {
+				if prefix.Bits() != 32 || !(address.IsLoopback() || (address.IsGlobalUnicast() && !address.IsPrivate())) {
+					return nil, fmt.Errorf("application %d source %d has an invalid remote prefix", i, j)
+				}
+			} else if !((address.IsPrivate() && prefix.Bits() >= 16) || (address.IsLoopback() && prefix.Bits() >= 8)) {
+				return nil, fmt.Errorf("application %d source %d has an invalid site prefix", i, j)
+			}
+			for _, other := range networks {
+				if prefix.Overlaps(other) {
+					return nil, fmt.Errorf("application %d source %d overlaps another source", i, j)
+				}
+			}
+			source.network = prefix
+			networks = append(networks, prefix)
+		}
+		if !sites["hq"] {
+			return nil, fmt.Errorf("application %d has no HQ source", i)
+		}
 		app.origin, err = gatewayOrigin(app.Origin)
 		if err != nil {
 			return nil, fmt.Errorf("application %d: %w", i, err)
 		}
 	}
 	return &policy, nil
+}
+
+func publicationAddress(value string) bool {
+	addr, err := netip.ParseAddr(value)
+	return err == nil && addr.Is4() && (addr.IsLoopback() || (addr.IsGlobalUnicast() && !addr.IsPrivate()))
 }
 
 func gatewayLoadCAs(name string) (*x509.CertPool, error) {

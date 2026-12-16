@@ -38,5 +38,13 @@
     "pages": {
       "index.html": "<html><head><title>Northstar | console</title></head><body><h1>northstar-console</h1><p>Private transport check. No business data.</p><p>Restricted origin. Only an access edge should load this page.</p></body></html>"
     }
+  },
+  {
+    "device": "SRV6",
+    "enable": false,
+    "https_enable": true,
+    "pages": {
+      "index.html": "<html><head><title>Northstar | public help</title></head><body><h1>northstar-portal</h1><p>Public help only. Contact your service desk to enroll a managed device. Never send a password or access token.</p></body></html>"
+    }
   }
 ]

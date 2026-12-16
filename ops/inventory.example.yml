@@ -9,6 +9,10 @@ northstar:
       mode: edge
       policy_name: edge-b
       listen_address: 10.13.51.10
+    help.example.invalid:
+      mode: portal
+      policy_name: portal
+      listen_address: 10.13.52.10
     ledger.example.invalid:
       mode: origin
       policy_name: origin-ledger

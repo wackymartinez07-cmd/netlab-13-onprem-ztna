@@ -11,7 +11,18 @@
     70,
     80
   ],
-  "wan_count": 0,
+  "portal_vlan": 52,
+  "branches": [
+    {"site": "chicago", "vlans": [11, 21], "handoff": 91},
+    {"site": "dallas", "vlans": [12, 22], "handoff": 92}
+  ],
+  "external": {
+    "handoff": 93,
+    "vlans": [81, 82, 83],
+    "workers_cidr": "192.0.2.0/24",
+    "published_cidr": "198.51.100.0/24",
+    "isp_cidr": "203.0.113.0/30"
+  },
   "priorities": {
     "R1": 110,
     "R2": 100

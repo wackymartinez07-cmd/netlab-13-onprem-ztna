@@ -130,10 +130,15 @@ func (g *gatewayServer) authorize(r *http.Request) gatewayDecision {
 	if err != nil {
 		return gatewayDeny("source", http.StatusForbidden)
 	}
-	if app.network.Addr().Is4() {
-		address = address.Unmap()
+	address = address.Unmap()
+	site := ""
+	for _, source := range app.Sources {
+		if source.network.Contains(address) {
+			site = source.Site
+			break
+		}
 	}
-	if !app.network.Contains(address) {
+	if site == "" {
 		return gatewayDeny("source", http.StatusForbidden)
 	}
 	if r.TLS == nil || len(r.TLS.PeerCertificates) == 0 || len(r.TLS.VerifiedChains) == 0 {
@@ -161,7 +166,7 @@ func (g *gatewayServer) authorize(r *http.Request) gatewayDecision {
 	if !ok || !strings.EqualFold(scheme, "Bearer") || encoded == "" {
 		return gatewayDeny("authorization", http.StatusUnauthorized)
 	}
-	claims, err := gatewayVerifyToken(encoded, g.policy, app, g.issuer, cert, now)
+	claims, err := gatewayVerifyToken(encoded, g.policy, app, site, g.issuer, cert, now)
 	if err != nil {
 		return gatewayDeny("authorization", http.StatusUnauthorized)
 	}
@@ -217,6 +222,9 @@ func newServer(dir string, audit io.Writer) (*http.Server, error) {
 	host, _, _ := net.SplitHostPort(policy.Listen)
 	if frontend.Leaf.VerifyHostname(host) != nil {
 		return nil, errors.New("gateway certificate does not cover listen address")
+	}
+	if frontend.Leaf.VerifyHostname(policy.PublishedIP) != nil {
+		return nil, errors.New("gateway certificate does not cover published address")
 	}
 	clientCAs, err := gatewayLoadCAs(filepath.Join(dir, "devices-ca.crt"))
 	if err != nil {
@@ -309,7 +317,7 @@ func gatewayServiceLog(event, reason string) {
 
 func main() {
 	dir := flag.String("dir", "/etc/branch-access", "private configuration directory")
-	mode := flag.String("mode", "edge", "edge, origin, or seal (stdin JSON to stdout ciphertext)")
+	mode := flag.String("mode", "edge", "edge, origin, portal, or seal (stdin JSON to stdout ciphertext)")
 	check := flag.Bool("check", false, "validate configuration without listening")
 	flag.Parse()
 	if flag.NArg() != 0 || strings.TrimSpace(*dir) == "" {
@@ -329,6 +337,8 @@ func main() {
 		}
 	case "origin":
 		server, err = newOrigin(*dir, os.Stdout)
+	case "portal":
+		server, err = newPortal(*dir, os.Stdout)
 	case "seal":
 		if *check || sealReport(*dir, os.Stdin, os.Stdout) != nil {
 			fmt.Fprintln(os.Stderr, "cannot seal report")

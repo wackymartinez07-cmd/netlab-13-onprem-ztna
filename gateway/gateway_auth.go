@@ -41,7 +41,7 @@ func gatewayJSONObject(data []byte) error {
 	return nil
 }
 
-func gatewayVerifyToken(encoded string, policy *gatewayPolicy, app *gatewayApp, key *rsa.PublicKey, cert *x509.Certificate, now time.Time) (gatewayClaims, error) {
+func gatewayVerifyToken(encoded string, policy *gatewayPolicy, app *gatewayApp, expectedSite string, key *rsa.PublicKey, cert *x509.Certificate, now time.Time) (gatewayClaims, error) {
 	invalid := errors.New("invalid access token")
 	if len(encoded) == 0 || len(encoded) > 8192 {
 		return gatewayClaims{}, invalid
@@ -86,8 +86,9 @@ func gatewayVerifyToken(encoded string, policy *gatewayPolicy, app *gatewayApp, 
 	id, idOK := claims["jti"].(string)
 	role, roleOK := claims["role"].(string)
 	scope, scopeOK := claims["scope"].(string)
+	site, siteOK := claims["site"].(string)
 	if !validAudience || !clientOK || clientID != policy.ClientID || !subjectOK || !gatewayIdentity(subject) ||
-		!idOK || !gatewayIdentity(id) || !roleOK || role != app.Role || !scopeOK {
+		!idOK || !gatewayIdentity(id) || !roleOK || role != app.Role || !scopeOK || !siteOK || site != expectedSite {
 		return gatewayClaims{}, invalid
 	}
 	hasScope := false
@@ -106,8 +107,12 @@ func gatewayVerifyToken(encoded string, policy *gatewayPolicy, app *gatewayApp, 
 	iat, iatOK := gatewayNumber(claims["iat"])
 	exp, expOK := gatewayNumber(claims["exp"])
 	authTime, authOK := gatewayNumber(claims["auth_time"])
+	maxAuthAge := float64(900)
+	if expectedSite == "remote" {
+		maxAuthAge = 300
+	}
 	if !iatOK || !expOK || !authOK || iat > seconds || exp <= seconds || exp <= iat ||
-		exp-iat > 300 || authTime > iat || seconds-authTime > 900 {
+		exp-iat > 300 || authTime > iat || seconds-authTime > maxAuthAge {
 		return gatewayClaims{}, invalid
 	}
 	if value, ok := claims["nbf"]; ok {
@@ -120,7 +125,7 @@ func gatewayVerifyToken(encoded string, policy *gatewayPolicy, app *gatewayApp, 
 	if !ok {
 		return gatewayClaims{}, invalid
 	}
-	mfa := false
+	mfa, hardware := false, false
 	for _, value := range methods {
 		method, ok := value.(string)
 		if !ok || !gatewayIdentity(method) {
@@ -129,9 +134,12 @@ func gatewayVerifyToken(encoded string, policy *gatewayPolicy, app *gatewayApp, 
 		if method == "mfa" {
 			mfa = true
 		}
+		if method == "hwk" {
+			hardware = true
+		}
 	}
 	confirmation, ok := claims["cnf"].(map[string]any)
-	if !ok || !mfa {
+	if !ok || !mfa || (expectedSite == "remote" && !hardware) {
 		return gatewayClaims{}, invalid
 	}
 	thumbprint, ok := confirmation["x5t#S256"].(string)

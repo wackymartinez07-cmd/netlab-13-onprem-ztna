@@ -454,9 +454,9 @@ func TestProofRejectsUnsafeAppConfiguration(t *testing.T) {
 		{"origin_path", func(p *proofPolicy) { p.Apps[0].Origin = "https://127.0.0.1/path" }},
 		{"origin_query", func(p *proofPolicy) { p.Apps[0].Origin = "https://127.0.0.1?x=1" }},
 		{"origin_fragment", func(p *proofPolicy) { p.Apps[0].Origin = "https://127.0.0.1#fragment" }},
-		{"invalid_source", func(p *proofPolicy) { p.Apps[0].Source = "not-an-ipv4-prefix" }},
-		{"all_networks", func(p *proofPolicy) { p.Apps[0].Source = "0.0.0.0/0" }},
-		{"overlapping_roles", func(p *proofPolicy) { p.Apps[0].Source = "127.0.0.0/16" }},
+		{"invalid_source", func(p *proofPolicy) { p.Apps[0].Sources[0].Prefix = "not-an-ipv4-prefix" }},
+		{"all_networks", func(p *proofPolicy) { p.Apps[0].Sources[0].Prefix = "0.0.0.0/0" }},
+		{"overlapping_roles", func(p *proofPolicy) { p.Apps[0].Sources[0].Prefix = "127.0.0.0/16" }},
 		{"shared_origin", func(p *proofPolicy) { p.Apps[0].Origin = p.Apps[2].Origin }},
 		{"reused_scope", func(p *proofPolicy) { p.Apps[0].Scope = p.Apps[1].Scope }},
 		{"reused_role", func(p *proofPolicy) { p.Apps[0].Role = p.Apps[1].Role }},
@@ -465,6 +465,9 @@ func TestProofRejectsUnsafeAppConfiguration(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			policy := h.policy
 			policy.Apps = append([]proofApp(nil), h.policy.Apps...)
+			for i := range policy.Apps {
+				policy.Apps[i].Sources = append([]proofSourceEntry(nil), h.policy.Apps[i].Sources...)
+			}
 			tc.change(&policy)
 			proofWriteFile(t, filepath.Join(h.dir, "policy.json"), proofJSON(t, policy))
 			server, err := newServer(h.dir, io.Discard)

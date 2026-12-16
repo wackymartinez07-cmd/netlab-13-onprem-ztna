@@ -147,20 +147,26 @@ func (ca *proofAuthority) issueDuring(t *testing.T, usage x509.ExtKeyUsage, serv
 	return proofIdentity{certPEM: certPEM, keyPEM: keyPEM, pair: pair, thumb: base64.RawURLEncoding.EncodeToString(digest[:])}
 }
 
+type proofSourceEntry struct {
+	Site   string `json:"site"`
+	Prefix string `json:"prefix"`
+}
+
 type proofApp struct {
-	Path   string `json:"path"`
-	Role   string `json:"role"`
-	Source string `json:"source"`
-	Scope  string `json:"scope"`
-	Origin string `json:"origin"`
+	Path    string             `json:"path"`
+	Role    string             `json:"role"`
+	Sources []proofSourceEntry `json:"sources"`
+	Scope   string             `json:"scope"`
+	Origin  string             `json:"origin"`
 }
 
 type proofPolicy struct {
-	Listen   string     `json:"listen"`
-	Issuer   string     `json:"issuer"`
-	Audience string     `json:"audience"`
-	ClientID string     `json:"client_id"`
-	Apps     []proofApp `json:"apps"`
+	Listen      string     `json:"listen"`
+	PublishedIP string     `json:"published_ip"`
+	Issuer      string     `json:"issuer"`
+	Audience    string     `json:"audience"`
+	ClientID    string     `json:"client_id"`
+	Apps        []proofApp `json:"apps"`
 }
 
 type proofDevice struct {
@@ -354,12 +360,21 @@ func proofNewHarness(t *testing.T, options proofOptions) *proofHarness {
 	for name, data := range files {
 		proofWriteFile(t, filepath.Join(h.dir, name), data)
 	}
-	roles := []struct{ path, role, source, scope string }{
-		{"/ledger", "finance", "127.0.10.0/24", "ledger:read"},
-		{"/stock", "operations", "127.0.20.0/24", "stock:read"},
-		{"/console", "it-admin", "127.0.30.0/24", "console:read"},
+	roles := []struct {
+		path, role, scope string
+		sources           []proofSourceEntry
+	}{
+		{"/ledger", "finance", "ledger:read", []proofSourceEntry{
+			{"hq", "127.0.10.0/24"}, {"chicago", "127.0.11.0/24"},
+			{"dallas", "127.0.12.0/24"}, {"remote", "127.0.110.11/32"},
+		}},
+		{"/stock", "operations", "stock:read", []proofSourceEntry{
+			{"hq", "127.0.20.0/24"}, {"chicago", "127.0.21.0/24"},
+			{"dallas", "127.0.22.0/24"}, {"remote", "127.0.120.75/32"},
+		}},
+		{"/console", "it-admin", "console:read", []proofSourceEntry{{"hq", "127.0.30.0/24"}}},
 	}
-	h.policy = proofPolicy{Listen: "127.0.0.1:443", Issuer: proofIssuer, Audience: proofAudience, ClientID: proofClientID}
+	h.policy = proofPolicy{Listen: "127.0.0.1:443", PublishedIP: "127.0.0.1", Issuer: proofIssuer, Audience: proofAudience, ClientID: proofClientID}
 	for i, role := range roles {
 		serverCA, acceptedCA := originCA, connectorCA
 		if options.untrustedOrigin == i+1 {
@@ -373,7 +388,7 @@ func proofNewHarness(t *testing.T, options proofOptions) *proofHarness {
 		} else {
 			h.origins[i] = proofNewOrigin(t, serverCA, acceptedCA, "proof-origin-"+role.role)
 		}
-		h.policy.Apps = append(h.policy.Apps, proofApp{Path: role.path, Role: role.role, Source: role.source, Scope: role.scope, Origin: "https://" + h.origins[i].addr})
+		h.policy.Apps = append(h.policy.Apps, proofApp{Path: role.path, Role: role.role, Sources: role.sources, Scope: role.scope, Origin: "https://" + h.origins[i].addr})
 	}
 	proofWriteFile(t, filepath.Join(h.dir, "policy.json"), proofJSON(t, h.policy))
 	h.snapshot = proofSnapshot{
@@ -446,6 +461,7 @@ func (h *proofHarness) claims(app int) jwt.MapClaims {
 		"nbf":       now.Add(-time.Minute).Unix(),
 		"auth_time": now.Add(-time.Minute).Unix(),
 		"amr":       []string{"pwd", "mfa"},
+		"site":      "hq",
 		"role":      h.policy.Apps[app].Role,
 		"scope":     h.policy.Apps[app].Scope,
 		"cnf":       map[string]any{"x5t#S256": h.device.thumb},

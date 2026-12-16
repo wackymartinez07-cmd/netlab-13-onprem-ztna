@@ -14,10 +14,10 @@
         that:
           - confirm_rollout | default(false) | bool
           - ansible_play_hosts_all | length == 1
-          - mode in ['edge', 'origin']
+          - mode in ['edge', 'origin', 'portal']
           - approved_sha256 is match('^[a-f0-9]{64}$')
-          - policy_name is match('^(edge-[ab]|origin-[a-z][a-z0-9-]*)$')
-          - policy_name.startswith(mode + '-')
+          - policy_name is match('^(edge-[ab]|origin-[a-z][a-z0-9-]*|portal)$')
+          - policy_name.split('-')[0] == mode
     - name: Check pre-positioned non-secret policy against this build
       ansible.builtin.stat:
         path: /etc/branch-access/policy.json

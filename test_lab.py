@@ -5,7 +5,8 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-from lab import PLAN, check_intent, origin_policies, policies, prefixes_for, validate_plan, variables
+from fabric import policies, segments
+from lab import PLAN, check_intent, prefixes_for, validate_plan
 
 
 class PlanTests(unittest.TestCase):
@@ -78,10 +79,9 @@ class PlanTests(unittest.TestCase):
                 check_intent(change)
 
     def test_workload_boundaries(self):
-        values = variables(self.intent, self.prefixes)
-        origins = origin_policies(self.intent, values["zones"])
-        for app in policies(self.intent, values["zones"])["edge-b"]["apps"]:
-            origin = origins["origin-" + app["path"][1:]]
+        files = policies(self.intent, segments(self.intent, self.prefixes))
+        for app in files["edge-b"]["apps"]:
+            origin = files["origin-" + app["path"][1:]]
             self.assertEqual("https://" + origin["listen"], app["origin"] + ":443")
             self.assertEqual((origin["path"], origin["role"]), (app["path"], app["role"]))
         duplicated = dict(self.intent, connector_uris=[self.intent["connector_uris"][0]] * 2)
@@ -90,13 +90,57 @@ class PlanTests(unittest.TestCase):
 
     def test_app_scope_and_origin_follow_renumbering(self):
         moved = dict(self.intent, site_cidr="172.18.0.0/16")
-        zones = variables(moved, prefixes_for(moved))["zones"]
-        edges = policies(moved, zones)
+        files = policies(moved, segments(moved, prefixes_for(moved)))
+        edges = {k: files[k] for k in ("edge-a", "edge-b")}
+        self.assertEqual(files["portal"], {"listen": "172.18.52.10:443", "published_ip": "198.51.100.12"})
         self.assertEqual({e["listen"] for e in edges.values()}, {"172.18.50.10:443", "172.18.51.10:443"})
         for edge in edges.values():
-            self.assertEqual({(app["role"], app["path"], app["scope"], app["source"], app["origin"])
+            self.assertEqual({(app["role"], app["path"], app["scope"], app["sources"][0]["prefix"], app["origin"])
                               for app in edge["apps"]}, {
                 ("finance", "/ledger", "ledger:read", "172.18.10.0/24", "https://172.18.60.10"),
                 ("operations", "/stock", "stock:read", "172.18.20.0/24", "https://172.18.70.10"),
                 ("it-admin", "/console", "console:read", "172.18.30.0/24", "https://172.18.80.10"),
             })
+            self.assertEqual({a["path"]: {s["site"]: s["prefix"] for s in a["sources"][1:]}
+                              for a in edge["apps"]}, {
+                "/ledger": {"chicago": "172.18.11.0/24", "dallas": "172.18.12.0/24", "remote": "192.0.2.11/32"},
+                "/stock": {"chicago": "172.18.21.0/24", "dallas": "172.18.22.0/24", "remote": "192.0.2.75/32"},
+                "/console": {},
+            })
+
+    def test_branch_cannot_take_admin_grant(self):
+        swapped = deepcopy(self.intent)
+        swapped["grants"].reverse()
+        with self.assertRaisesRegex(ValueError, "grants"):
+            check_intent(swapped)
+
+    def test_transit_must_not_reuse_private_vlan(self):
+        change = deepcopy(self.intent)
+        change["branches"][0]["handoff"] = change["lan_ids"][6]
+        with self.assertRaisesRegex(ValueError, "lan_ids"):
+            check_intent(change)
+
+    def test_forbid_real_public_space(self):
+        change = deepcopy(self.intent)
+        change["external"]["published_cidr"] = "100.64.0.0/24"
+        with self.assertRaisesRegex(ValueError, "external"):
+            check_intent(change)
+
+    def test_branch_cannot_route_direct_to_origin(self):
+        route = next(r for r in self.plan["static_routes"] if r["router"] == "R3")
+        route["destination"] = "10.13.60.10"
+        self.reject("static_routes")
+
+    def test_isp_next_hop_must_be_reachable(self):
+        self.plan["static_routes"][-1]["next_hop"] = "10.13.50.1"
+        self.reject("R6.next_hop")
+
+    def test_nat_cannot_publish_origin(self):
+        lines = self.plan["extra_cli"]["R5"]
+        index = next(i for i, line in enumerate(lines) if "inside source static" in line)
+        lines[index] = lines[index].replace("10.13.50.10", "10.13.60.10")
+        self.reject("policy")
+
+    def test_public_help_has_no_path_to_ledger(self):
+        self.plan["extra_cli"]["R1"].insert(0, "access-list 152 permit tcp host 10.13.52.10 host 10.13.60.10 eq 443")
+        self.reject("policy")

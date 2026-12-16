@@ -1,6 +1,8 @@
 import base64
 import io
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -30,6 +32,14 @@ class ContainmentTests(unittest.TestCase):
         self.data["devices"][0]["compliant"] = False
         self.assertEqual(self.data, json.loads(self.path.read_bytes()))
         self.assertEqual(self.path.stat().st_mode & 0o777, 0o640)
+
+    def test_quarantine_thumbprint_starting_with_hyphen(self):
+        thumb = base64.urlsafe_b64encode(b"\xf8" * 32).decode().rstrip("=")
+        self.data["devices"][0]["thumbprint"] = thumb
+        self.path.write_text(json.dumps(self.data))
+        subprocess.run([sys.executable, "ops.py", "quarantine", "--apply", "--", self.path, thumb],
+                       check=True, stdout=subprocess.PIPE)
+        self.assertFalse(json.loads(self.path.read_text())["devices"][0]["compliant"])
 
     def test_unknown_or_ambiguous_is_not_written(self):
         for thumb in (self.thumbs[2], self.thumbs[0]):

@@ -5,6 +5,8 @@
     "TestExpiredSnapshotCannotBeFreshenedByQuarantine",
     "TestLabelBindingAndWorkloadIdentity",
     "TestMalformedInputDoesNotCreateReport",
+    "TestPortalBadConfig",
+    "TestPortalLoopbackTLS",
     "TestProofClientTLSBoundaries",
     "TestProofLiveDeviceRegistry",
     "TestProofMinimalAudit",
@@ -13,20 +15,72 @@
     "TestProofRoleResourceNetworkAndHeaders",
     "TestProofTokenClaimsAndRequestShape",
     "TestProofUnavailableOriginDoesNotFallBack",
-    "TestProofUpstreamTLSAndRedirect"
+    "TestProofUpstreamTLSAndRedirect",
+    "TestPublishedEdgeRequiresMatchingSAN",
+    "TestSiteAssuranceAgeBoundaries",
+    "TestSiteClaimAndRemoteAssurance",
+    "TestSiteEvidenceAndBoundaries",
+    "TestSitePolicyRejectsAmbiguity"
   ],
-  "passedSubtests": 100,
+  "passedSubtests": 221,
+  "authenticatedSites": [
+    {
+      "site": "hq",
+      "app": "/ledger",
+      "status": 200
+    },
+    {
+      "site": "hq",
+      "app": "/stock",
+      "status": 200
+    },
+    {
+      "site": "hq",
+      "app": "/console",
+      "status": 200
+    },
+    {
+      "site": "chicago",
+      "app": "/ledger",
+      "status": 200
+    },
+    {
+      "site": "chicago",
+      "app": "/stock",
+      "status": 200
+    },
+    {
+      "site": "dallas",
+      "app": "/ledger",
+      "status": 200
+    },
+    {
+      "site": "dallas",
+      "app": "/stock",
+      "status": 200
+    },
+    {
+      "site": "remote",
+      "app": "/ledger",
+      "status": 200
+    },
+    {
+      "site": "remote",
+      "app": "/stock",
+      "status": 200
+    }
+  ],
   "incidentExercise": [
     {
-      "time": "2026-12-16T05:23:34Z",
+      "time": "2026-12-16T05:56:13Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
       "app": "/ledger",
-      "duration_ms": 9
+      "duration_ms": 10
     },
     {
-      "time": "2026-12-16T05:23:34Z",
+      "time": "2026-12-16T05:56:13Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
@@ -34,15 +88,15 @@
       "duration_ms": 10
     },
     {
-      "time": "2026-12-16T05:23:34Z",
+      "time": "2026-12-16T05:56:13Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
       "app": "/console",
-      "duration_ms": 9
+      "duration_ms": 11
     },
     {
-      "time": "2026-12-16T05:23:34Z",
+      "time": "2026-12-16T05:56:13Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
@@ -50,7 +104,7 @@
       "duration_ms": 10
     },
     {
-      "time": "2026-12-16T05:23:34Z",
+      "time": "2026-12-16T05:56:13Z",
       "decision": "deny",
       "status": 403,
       "reason": "posture_or_revocation",
@@ -58,7 +112,7 @@
       "duration_ms": 1
     },
     {
-      "time": "2026-12-16T05:23:34Z",
+      "time": "2026-12-16T05:56:13Z",
       "decision": "deny",
       "status": 403,
       "reason": "posture_or_revocation",
@@ -66,7 +120,7 @@
       "duration_ms": 1
     },
     {
-      "time": "2026-12-16T05:23:34Z",
+      "time": "2026-12-16T05:56:13Z",
       "decision": "deny",
       "status": 403,
       "reason": "posture_or_revocation",
@@ -74,15 +128,7 @@
       "duration_ms": 1
     },
     {
-      "time": "2026-12-16T05:23:34Z",
-      "decision": "deny",
-      "status": 403,
-      "reason": "posture_or_revocation",
-      "app": "/ledger",
-      "duration_ms": 0
-    },
-    {
-      "time": "2026-12-16T05:23:34Z",
+      "time": "2026-12-16T05:56:13Z",
       "decision": "deny",
       "status": 403,
       "reason": "posture_or_revocation",
@@ -90,23 +136,31 @@
       "duration_ms": 1
     },
     {
-      "time": "2026-12-16T05:23:34Z",
+      "time": "2026-12-16T05:56:13Z",
+      "decision": "deny",
+      "status": 403,
+      "reason": "posture_or_revocation",
+      "app": "/ledger",
+      "duration_ms": 1
+    },
+    {
+      "time": "2026-12-16T05:56:13Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",
       "app": "/ledger",
-      "duration_ms": 9
+      "duration_ms": 10
     },
     {
-      "time": "2026-12-16T05:23:34Z",
+      "time": "2026-12-16T05:56:13Z",
       "decision": "error",
       "status": 502,
       "reason": "origin_response",
       "app": "/ledger",
-      "duration_ms": 9
+      "duration_ms": 10
     },
     {
-      "time": "2026-12-16T05:23:34Z",
+      "time": "2026-12-16T05:56:13Z",
       "decision": "allow",
       "status": 200,
       "reason": "authorized",

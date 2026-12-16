@@ -4,20 +4,25 @@ terraform {
 
 variable "intent" {
   type = object({
-    site_cidr = string
-    lan_ids   = list(number)
-    wan_count = number
+    site_cidr      = string
+    lan_ids        = list(number)
+    handoffs       = list(number)
+    workers_cidr   = string
+    external_vlans = list(number)
+    isp_cidr       = string
+    published_cidr = string
   })
 }
 
 locals {
   prefixes = {
-    lan = {
-      for v in var.intent.lan_ids : tostring(v) => cidrsubnet(var.intent.site_cidr, 8, v)
-    }
-    wan = [
-      for k in range(var.intent.wan_count) : cidrsubnet(cidrsubnet(var.intent.site_cidr, 8, 250), 6, k)
-    ]
+    lan = merge(
+      { for v in var.intent.lan_ids : tostring(v) => cidrsubnet(var.intent.site_cidr, 8, v) },
+      { for v in var.intent.handoffs : tostring(v) => cidrsubnet(var.intent.site_cidr, 13, v * 32) },
+      { for i, v in var.intent.external_vlans : tostring(v) => cidrsubnet(var.intent.workers_cidr, 2, i) }
+    )
+    wan       = [var.intent.isp_cidr]
+    published = var.intent.published_cidr
   }
 }
 

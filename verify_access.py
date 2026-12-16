@@ -9,7 +9,7 @@ from ops import summarize
 
 
 def collect(rows):
-    suites, decisions = [], []
+    suites, decisions, sites = [], [], []
     children = 0
     passed = False
     for row in rows:
@@ -24,8 +24,17 @@ def collect(rows):
                 children += 1
             else:
                 suites.append(name)
+        if "site-evidence " in event.get("Output", ""):
+            observation = json.loads(event["Output"].split("site-evidence ", 1)[1])
+            if set(observation) != {"site", "app", "status"} or observation["status"] != 200:
+                raise ValueError("bad site evidence")
+            sites.append(observation)
         if name == "TestClassifiedReleaseAndContainment" and "decision-evidence " in event.get("Output", ""):
             decisions.append(json.loads(event["Output"].split("decision-evidence ", 1)[1]))
+    expected = {(site, app) for site in ("hq", "chicago", "dallas", "remote") for app in ("/ledger", "/stock")}
+    expected.add(("hq", "/console"))
+    if {(s["site"], s["app"]) for s in sites} != expected:
+        raise ValueError("site coverage incomplete or unauthorized grant")
     if not passed or not decisions:
         raise ValueError("no verified access exercise")
     # Replay at collection time, not at some later operator wall clock.
@@ -41,6 +50,7 @@ def collect(rows):
     return {
         "scope": "Local TLS clients, gateways and origins with disposable trust roots and signed synthetic access tokens. No external IdP or managed fleet.",
         "passedTests": sorted(suites), "passedSubtests": children,
+        "authenticatedSites": sites,
         "incidentExercise": decisions, "observedAlerts": analysis,
     }
 

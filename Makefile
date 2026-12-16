@@ -9,7 +9,7 @@ verify: network access package
 network:
 	terraform -chdir=ipam fmt -check
 	python3 lab.py build
-	@set -eu; files=(build/{plan,edge-a,edge-b,origin-*}.json); sha256sum "$${files[@]}" > build/expected.sha256; \
+	@set -eu; files=(build/{plan,edge-a,edge-b,portal,origin-*}.json); sha256sum "$${files[@]}" > build/expected.sha256; \
 	python3 lab.py build > build/second-render.log; \
 	grep -E 'changed=0 .*failed=0' build/second-render.log; sha256sum -c build/expected.sha256
 	python3 lab.py check build/plan.json
